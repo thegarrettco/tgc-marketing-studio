@@ -101,17 +101,33 @@
     });
   }
 
+  /* Dashboard-style overlay used while Claude works. */
+  function overlay(label, sub, onStop) {
+    const o = document.createElement("div");
+    o.className = "eg-loading-overlay";
+    o.innerHTML = `<div class="eg-loading-spinner-ring">
+        <svg class="eg-spin-ring" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="70" cy="70" r="62" stroke="rgba(255,255,255,0.18)" stroke-width="4"/>
+          <path d="M70 8 A62 62 0 0 1 132 70" stroke="#fdb82b" stroke-width="4" stroke-linecap="round"/></svg>
+        <div class="eg-inner-icon"><img src="${B.logos.markWhite}" alt=""></div></div>
+      <div class="eg-loading-label">${esc(label)}</div>${sub ? `<div class="eg-loading-sub">${esc(sub)}</div>` : ""}
+      ${onStop ? `<button class="btn small" type="button">Stop</button>` : ""}`;
+    if (onStop) o.querySelector("button").onclick = onStop;
+    document.body.appendChild(o);
+    return { close() { o.classList.add("eg-fade-out"); setTimeout(() => o.remove(), 400); } };
+  }
+
   /* =============================================================== VIEWS */
   const VIEW_TITLES = {
-    create:  ["Marketing Studio", "On-brand social posts, flyers, stories and decks, made by anyone at TGC."],
-    claude:  ["Ask Claude", "Describe what you need. Claude builds it with the approved templates."],
-    brand:   ["Brand Snapshot", "The Garrett Companies brand standards on one page."],
-    library: ["Asset Library", "Approved logos, icons, textures and fair-housing marks."]
+    create:  ["Marketing Studio", "Create a Piece"],
+    claude:  ["Marketing Studio", "Ask Claude"],
+    brand:   ["Brand Snapshot", "The Garrett Companies"],
+    library: ["Asset Library", "Approved Logos, Icons & Textures"]
   };
   function setView(v) {
+    if (S.view !== v) window.scrollTo(0, 0);
     S.view = v;
     $$(".view").forEach(el => el.classList.toggle("active", el.id === "view-" + v));
-    $$(".studio-tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v)));
     $("#viewSelector").value = v;
     $("#formatSelector").style.display = v === "create" ? "" : "none";
     $("#pageTitle").textContent = VIEW_TITLES[v][0]; $("#pageSub").textContent = VIEW_TITLES[v][1];
@@ -121,12 +137,15 @@
   }
 
   /* ============================================================== CREATE */
+  const SHORT = { "social-square": "Square Post", "social-portrait": "Portrait Post", "story": "Story", "landscape": "LinkedIn Post",
+                  "flyer": "Flyer", "screen": "Screen 16:9", "email-header": "Email Banner", "presentation": "PowerPoint" };
+  const dims = f => f.kind === "deck" ? "16:9 · Editable" : f.inches ? `${f.inches[0]} × ${f.inches[1]} in` : `${f.w} × ${f.h}`;
   function buildFormatControls() {
     const sel = $("#formatSelector"), grid = $("#formatGrid");
     sel.innerHTML = Object.entries(F).map(([k, f]) => `<option value="${k}">${esc(f.name)}</option>`).join("");
     grid.innerHTML = Object.entries(F).map(([k, f]) => {
-      const r = f.w / f.h, w = r >= 1 ? 30 : Math.round(30 * r), h = r >= 1 ? Math.round(30 / r) : 30;
-      return `<button class="tile" data-format="${k}" aria-pressed="false"><span class="ratio"><i style="width:${w}px;height:${h}px"></i></span><span><b>${esc(f.name)}</b><small>${esc(f.desc)}</small></span></button>`;
+      const r = f.w / f.h, w = r >= 1 ? 34 : Math.round(34 * r), h = r >= 1 ? Math.max(10, Math.round(34 / r)) : 34;
+      return `<button class="tile" data-format="${k}" aria-pressed="false" title="${esc(f.name)}: ${esc(f.desc)}"><span class="ratio"><i style="width:${w}px;height:${h}px"></i></span><span><b>${esc(SHORT[k] || f.name)}</b><small>${esc(dims(f))}</small></span></button>`;
     }).join("");
     grid.addEventListener("click", e => { const b = e.target.closest("[data-format]"); if (b) setFormat(b.dataset.format); });
     sel.addEventListener("change", () => setFormat(sel.value));
@@ -185,7 +204,7 @@
   function buildTemplateGrid() {
     if (isDeck()) return;
     const grid = $("#tplGrid");
-    grid.innerHTML = Object.entries(TP).map(([k, t]) => `<button class="tpl" data-tpl="${k}" aria-pressed="${k === S.template}" title="${esc(t.desc)}"><canvas data-thumb="${k}"></canvas><span>${esc(t.name)}</span></button>`).join("");
+    grid.innerHTML = Object.entries(TP).map(([k, t]) => `<button class="tpl" data-tpl="${k}" aria-pressed="${k === S.template}" title="${esc(t.desc)}"><span class="thumb"><canvas data-thumb="${k}"></canvas></span><span>${esc(t.name)}</span></button>`).join("");
     grid.querySelectorAll("canvas").forEach(c => thumbCanvases[c.dataset.thumb] = c);
     renderThumbs();
   }
@@ -234,7 +253,7 @@
     const input = def.multiline || def.list
       ? `<textarea id="${id}" data-field="${k}" rows="${def.list ? 4 : 3}" maxlength="${max}">${esc(v)}</textarea>`
       : `<input type="text" id="${id}" data-field="${k}" maxlength="${def.max}" value="${esc(v)}" />`;
-    return `<div class="fld"><label class="lbl" for="${id}">${esc(def.label)}${def.required ? " *" : ""}<span class="count" data-count="${k}">${count}</span></label>${input}${def.hint ? `<p class="field-hint">${esc(def.hint)}${def.caps ? " Set in ALL CAPS automatically." : ""}</p>` : ""}</div>`;
+    return `<div class="fld"><label class="fld-label" for="${id}"><span>${esc(def.label)}${def.required ? ' <span style="color:#8b0000">*</span>' : ""}</span><span class="count" data-count="${k}">${count}</span></label>${input}${def.hint ? `<p class="fld-hint">${esc(def.hint)}${def.caps ? " Set in ALL CAPS automatically." : ""}</p>` : ""}</div>`;
   }
   function buildContentEditor() {
     if (isDeck()) return buildDeckEditor();
@@ -245,8 +264,8 @@
     if (t.photo === "none") pw.innerHTML = "";
     else {
       pw.innerHTML = `
-        <label class="lbl">Photo ${t.photo === "required" ? "*" : "(optional)"}</label>
-        <div class="photo-drop" id="photoDrop" tabindex="0" role="button" aria-label="Upload a photo"><b>Upload a photo</b> or drag one here<br><small>Real TGC photos work best: clean, bright, sharp. JPG or PNG.</small></div>
+        <span class="section-label" style="margin-top:1.5rem">Photo ${t.photo === "required" ? '<span style="color:#8b0000">*</span>' : "· optional"}</span>
+        <div class="photo-drop" id="photoDrop" tabindex="0" role="button" aria-label="Upload a photo"><span class="ic">+</span><span><b>Upload a photo</b> or drag one here<small>Real TGC photos work best: clean, bright, sharp. JPG or PNG. You can also paste one.</small></span></div>
         <input type="file" id="photoInput" accept="image/*" hidden />
         <div id="photoMeta"></div>`;
       paintPhotoMeta();
@@ -263,20 +282,20 @@
     const iconKeys = Object.keys(B.icons);
     if (S.template === "list") {
       const n = Math.max(1, Math.min(4, String(S.fields.bullets || "").split("\n").filter(x => x.trim()).length));
-      iw.innerHTML = `<label class="lbl">Icon for each point</label><div class="row2">${Array.from({ length: n }, (_, i) =>
+      iw.innerHTML = `<span class="section-label" style="margin-top:1.5rem">Icon for each point</span><div class="row2">${Array.from({ length: n }, (_, i) =>
         `<select class="full" data-bicon="${i}" aria-label="Icon for point ${i + 1}">${iconKeys.map(k => `<option value="${k}" ${(S.bulletIcons[i] || "checkmark") === k ? "selected" : ""}>${i + 1}. ${esc(B.icons[k].name)}</option>`).join("")}</select>`).join("")}</div>`;
     } else if (S.template === "stat" || S.template === "event") {
-      iw.innerHTML = `<label class="lbl">Brand icon (optional)</label><div class="icon-picker" id="iconPicker">
+      iw.innerHTML = `<span class="section-label" style="margin-top:1.5rem">Brand icon · optional</span><div class="icon-picker" id="iconPicker">
         <button data-icon="" aria-pressed="${!S.icon}" title="No icon" style="font-size:.7rem;color:#333E48">None</button>
         ${iconKeys.map(k => `<button data-icon="${k}" aria-pressed="${S.icon === k}" title="${esc(B.icons[k].name)}"><img src="${B.icons[k].src}" alt="${esc(B.icons[k].name)}"></button>`).join("")}</div>`;
     } else iw.innerHTML = "";
     // toggles
     const req = CT[S.contentType].housing;
-    $("#toggleWrap").innerHTML = `
+    $("#toggleWrap").innerHTML = `<div class="toggles">
       <label class="toggle ${req ? "locked" : ""}"><input type="checkbox" id="tHousing" ${housingOn() ? "checked" : ""} ${req ? "disabled" : ""}>
         <span>Fair housing marks in the footer ${req ? '<span class="lockpill">Required</span>' : "(use on anything that advertises housing)"}</span></label>
       <label class="toggle"><input type="checkbox" id="tWeb" ${S.showWebsite ? "checked" : ""} ${housingOn() ? "disabled" : ""}><span>Show ${esc(B.websiteDisplay.toLowerCase())} in the footer</span></label>
-      ${t.photo === "optional" && S.photo ? `<label class="toggle"><input type="checkbox" id="tBg" ${S.photoAsBackground ? "checked" : ""}><span>Use my photo as the background (a brand color overlay keeps text readable)</span></label>` : ""}`;
+      ${t.photo === "optional" && S.photo ? `<label class="toggle"><input type="checkbox" id="tBg" ${S.photoAsBackground ? "checked" : ""}><span>Use my photo as the background (a brand color overlay keeps text readable)</span></label>` : ""}</div>`;
   }
   function paintPhotoMeta() {
     const m = $("#photoMeta"); if (!m) return;
@@ -343,11 +362,11 @@
     const s = S.deck.slides[S.slide];
     const lay = TGC.SLIDE_LAYOUTS[s.layout] || TGC.SLIDE_LAYOUTS.bullets;
     $("#fieldsWrap").innerHTML = `
-      <label class="lbl" for="deckTitle">Deck title <span class="count">appears in every slide footer</span></label>
-      <input type="text" id="deckTitle" maxlength="60" value="${esc(S.deck.title)}" />
-      <div style="margin-top:1.1rem;padding-top:1rem;border-top:1px solid rgba(0,0,0,.07)">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap">
-          <b style="color:#333e4e">Slide ${S.slide + 1} of ${S.deck.slides.length}</b>
+      <div class="fld"><label class="fld-label" for="deckTitle"><span>Deck title</span><span class="count">Shown in every slide footer</span></label>
+      <input type="text" id="deckTitle" maxlength="60" value="${esc(S.deck.title)}" /></div>
+      <div>
+        <div class="slide-head">
+          <b>Slide ${S.slide + 1} of ${S.deck.slides.length}</b>
           <div class="slide-tools">
             <button class="btn small ghost" data-slide="up" ${S.slide === 0 ? "disabled" : ""}>Move up</button>
             <button class="btn small ghost" data-slide="down" ${S.slide === S.deck.slides.length - 1 ? "disabled" : ""}>Move down</button>
@@ -355,16 +374,16 @@
             <button class="btn small ghost" data-slide="del" ${S.deck.slides.length < 2 ? "disabled" : ""}>Delete</button>
           </div>
         </div>
-        <label class="lbl" for="slideLayout">Slide layout</label>
-        <select id="slideLayout" class="full">${Object.entries(TGC.SLIDE_LAYOUTS).map(([k, l]) => `<option value="${k}" ${k === s.layout ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select>
+        <div class="fld"><label class="fld-label" for="slideLayout">Slide layout</label>
+        <select id="slideLayout" class="full">${Object.entries(TGC.SLIDE_LAYOUTS).map(([k, l]) => `<option value="${k}" ${k === s.layout ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select></div>
         ${lay.fields.map(k => fieldHTML(k, Object.assign({ hint: k === "stats" ? "e.g.  20,000+ | Apartment homes delivered" : "" }, TGC.SLIDE_FIELDS[k]), s[k], "s-")).join("")}
-        <label class="lbl" for="slideNotes">Speaker notes</label>
-        <textarea id="slideNotes" rows="2" placeholder="Optional. Exported into PowerPoint's notes.">${esc(s.notes || "")}</textarea>
+        <div class="fld"><label class="fld-label" for="slideNotes">Speaker notes</label>
+        <textarea id="slideNotes" rows="2" placeholder="Optional. Saved into PowerPoint's speaker notes.">${esc(s.notes || "")}</textarea></div>
       </div>`;
     const pw = $("#photoWrap");
     if (lay.photo) {
-      pw.innerHTML = `<label class="lbl">Slide photo</label>
-        <div class="photo-drop" id="slidePhotoDrop" tabindex="0" role="button"><b>Upload a photo</b> for this slide</div>
+      pw.innerHTML = `<span class="section-label" style="margin-top:1.5rem">Slide photo</span>
+        <div class="photo-drop" id="slidePhotoDrop" tabindex="0" role="button"><span class="ic">+</span><span><b>Upload a photo</b> for this slide<small>JPG or PNG. It fills the right side of the slide.</small></span></div>
         <input type="file" id="slidePhotoInput" accept="image/*" hidden />
         ${s.photo ? `<div class="photo-chip"><img src="${s.photo}" alt=""><span>Slide photo</span><button class="btn small ghost" id="slidePhotoRemove">Remove</button></div>
         <div class="crop"><span>Zoom</span><input type="range" min="100" max="300" step="5" value="${(s.crop || {}).zoom || 100}" data-crop="zoom"><span>Left / right</span><input type="range" min="0" max="100" value="${(s.crop || {}).x == null ? 50 : s.crop.x}" data-crop="x"><span>Up / down</span><input type="range" min="0" max="100" value="${(s.crop || {}).y == null ? 50 : s.crop.y}" data-crop="y"></div>` : ""}`;
@@ -411,7 +430,8 @@
     if (seq !== renderSeq) return;
     lastReport = rep;
     const f = F[S.format];
-    $("#sizeMeta").textContent = `${f.name} · ${f.w} × ${f.h}px${f.inches ? ` · ${f.inches[0]} × ${f.inches[1]} in at 300 dpi` : ""}`;
+    $("#sizeBadge").textContent = dims(f);
+    $("#sizeMeta").textContent = `${f.name} · ${f.w} × ${f.h} px${f.inches ? " · 300 dpi" : ""}`;
     paintChecks(TGC.GUARD.checkPiece(Object.assign(sp, { _photo: sp._photo }), rep), "#checks", "#checkSummary");
     renderThumbs();
   }
@@ -437,7 +457,8 @@
       b.appendChild(t); const n = document.createElement("span"); n.className = "n"; n.textContent = i + 1; b.appendChild(n); strip.appendChild(b);
     });
     const add = document.createElement("button"); add.className = "add"; add.dataset.add = ""; add.textContent = "+ Add slide"; strip.appendChild(add);
-    $("#sizeMeta").textContent = `PowerPoint 16:9 · ${d.slides.length} slide${d.slides.length === 1 ? "" : "s"} · text stays editable`;
+    $("#sizeBadge").textContent = `${d.slides.length} slide${d.slides.length === 1 ? "" : "s"}`;
+    $("#sizeMeta").textContent = `PowerPoint 16:9 · text stays editable`;
     paintChecks(TGC.GUARD.checkDeck(d, reports), "#checks", "#checkSummary");
   }
 
@@ -445,11 +466,17 @@
     lastChecks = items;
     const order = { fail: 0, warn: 1, pass: 2 };
     items.sort((a, b) => order[a.level] - order[b.level]);
-    $(listSel).innerHTML = items.map(i => `<li class="${i.level}">${esc(i.msg)}</li>`).join("");
+    const open = items.filter(i => i.level !== "pass"), passed = items.filter(i => i.level === "pass");
+    if (listSel === "#checks") {
+      $("#checks").innerHTML = open.length ? open.map(i => `<li class="${i.level}">${esc(i.msg)}</li>`).join("") : `<li class="pass" style="color:var(--pos-green)">Everything checks out. It's ready to download.</li>`;
+      $("#checksPassed").innerHTML = passed.map(i => `<li class="pass">${esc(i.msg)}</li>`).join("");
+      $("#passedSummary").textContent = `${passed.length} brand rule${passed.length === 1 ? "" : "s"} applied automatically`;
+      $("#passedWrap").hidden = !passed.length;
+    }
     const s = TGC.GUARD.summarize(items), el = $(sumSel);
     el.hidden = false;
-    el.className = "check-summary " + (s.ok ? "ok" : "bad");
-    el.textContent = s.ok ? (s.warns ? `On brand · ${s.warns} suggestion${s.warns > 1 ? "s" : ""}` : "On brand · ready") : `${s.fails} item${s.fails > 1 ? "s" : ""} to fix`;
+    el.className = "excel-card-badge " + (s.ok ? "is-ok" : "is-bad");
+    el.textContent = s.ok ? (s.warns ? `On brand · ${s.warns} note${s.warns > 1 ? "s" : ""}` : "On brand") : `${s.fails} to fix`;
     if (listSel === "#checks") $$("#exportRow .btn[data-export]").forEach(b => { b.disabled = !s.ok; b.title = s.ok ? "" : "Fix the Brand Check items first."; });
     return s;
   }
@@ -457,8 +484,8 @@
   /* ============================================================== EXPORTS */
   function exportButtons(kinds) {
     const label = { png: "Download PNG", pdf: "Download PDF", pptx: "Download PowerPoint" };
-    return kinds.map((k, i) => `<button class="btn ${i === 0 ? "gold" : "ghost"}" data-export="${k}">${label[k]}</button>`).join("")
-      + (CFG.marketingEmail ? `<button class="btn ghost" data-approve>Send to Marketing for approval</button>` : "");
+    return kinds.map((k, i) => `<button class="btn ${i === 0 ? "gold" : ""}" data-export="${k}">${label[k]}</button>`).join("")
+      + (CFG.marketingEmail ? `<button class="btn" data-approve>Send to Marketing</button>` : "");
   }
   function buildExports() { $("#exportRow").innerHTML = exportButtons(F[S.format].exports); }
   $("#exportRow").addEventListener("click", e => {
@@ -467,7 +494,7 @@
     if (b.dataset.export) runExport(b, b.dataset.export, isDeck() ? { kind: "deck", deck: S.deck } : { kind: "piece", spec: spec() });
   });
   async function runExport(btn, kind, what) {
-    const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spinner"></span> Preparing`;
+    const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spinner"></span> Preparing…`;
     try {
       if (what.kind === "deck") await exportDeck(kind, what.deck);
       else await exportPiece(kind, what.spec);
@@ -530,7 +557,8 @@
   $("#draftCancel").addEventListener("click", () => { $("#draftBox").hidden = true; });
   $("#draftGo").addEventListener("click", async () => {
     const ask = $("#draftPrompt").value.trim(); if (!ask) return $("#draftPrompt").focus();
-    const btn = $("#draftGo"); btn.disabled = true; $("#draftStatus").innerHTML = `<span class="spinner" style="border-top-color:#0070b9;border-color:rgba(0,112,185,.25)"></span> Claude is writing…`;
+    const btn = $("#draftGo"); btn.disabled = true; $("#draftStatus").textContent = "";
+    const ov = overlay("Claude is writing…", "Using the TGC voice and the brand's limits for this layout.");
     try {
       if (isDeck()) {
         const r = await TGC.AI.call([{ role: "user", content: `${ask}\n\nMake this a presentation (PowerPoint deck). Current deck title: "${S.deck.title}". Deck theme: ${S.deck.theme}.` }], { forceTool: "create_presentation" });
@@ -549,16 +577,15 @@
       }
       refreshCreate(true);
     } catch (e) { $("#draftStatus").textContent = e.message; }
-    btn.disabled = false;
+    ov.close(); btn.disabled = false;
   });
 
   /* ============================================================ ASK CLAUDE */
   const AIS = { messages: [], result: null, last: null, abort: null };
   function buildClaudeView() {
     const on = TGC.AI.connected();
-    $("#claudeBadge").className = "claude-badge " + (on ? "on" : "off");
+    $("#claudeBadge").className = "excel-card-badge " + (on ? "is-ok" : "");
     $("#claudeBadge").textContent = on ? "Connected" : "Not connected";
-    $("#claudeDot").hidden = !on;
     $("#manualClaude").hidden = on;
     $("#aiGo").textContent = on ? "Create with Claude" : "Build my prompt";
     $("#aiFormat").innerHTML = `<option value="">Let Claude choose</option>` + Object.entries(F).map(([k, f]) => `<option value="${k}">${esc(f.name)}</option>`).join("");
@@ -580,6 +607,7 @@
     return [p, fmt ? `Format: ${fmt}${fmt === "presentation" ? " (use create_presentation)" : ""}.` : "", aud ? `Audience: ${aud}.` : "", photo ? "I have a photo I'll upload." : "I don't have a photo yet."].filter(Boolean).join("\n");
   }
   function bubble(text, who, html) {
+    $("#convoCard").hidden = false;
     const d = document.createElement("div"); d.className = "bubble " + who;
     if (html) d.innerHTML = html; else d.textContent = text;
     $("#convo").appendChild(d); $("#convo").scrollTop = $("#convo").scrollHeight;
@@ -593,9 +621,9 @@
       toast(ok ? "Prompt copied. Paste it into Claude.ai, then paste the reply back here." : "Couldn't copy automatically. Use the Copy prompt button.");
       return;
     }
-    const go = $("#aiGo"), stop = $("#aiStop");
-    go.disabled = true; $("#aiRefineGo").disabled = true; stop.hidden = false;
-    $("#aiStatus").innerHTML = `<span class="spinner" style="border-top-color:#0070b9;border-color:rgba(0,112,185,.25)"></span> Claude is designing…`;
+    const go = $("#aiGo");
+    go.disabled = true; $("#aiRefineGo").disabled = true; $("#aiStatus").textContent = "";
+    const ov = overlay(isRefine ? "Claude is updating your design…" : "Claude is designing…", "Choosing an approved layout and writing on-brand copy.", () => AIS.abort && AIS.abort.abort());
     bubble(userText.split("\n")[0], "me");
     if (isRefine && AIS.last) {
       AIS.messages.push({ role: "assistant", content: AIS.last.raw.content });
@@ -620,7 +648,7 @@
       if (e.name === "AbortError") { $("#aiStatus").textContent = "Stopped."; if (isRefine) AIS.messages.splice(-2); }
       else { bubble(e.message, "claude err"); $("#aiStatus").textContent = ""; if (isRefine) AIS.messages.splice(-2); }
     }
-    go.disabled = false; $("#aiRefineGo").disabled = false; stop.hidden = true;
+    ov.close(); go.disabled = false; $("#aiRefineGo").disabled = false;
   }
   function stripForClaude(r) {
     if (!r) return {};
@@ -649,18 +677,18 @@
         strip.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       };
       items = TGC.GUARD.checkDeck(r, reports);
-      $("#aiExportRow").innerHTML = exportButtons(["pptx", "pdf"]).replace(/<button class="btn ghost" data-approve>.*?<\/button>/, "");
+      $("#aiExportRow").innerHTML = exportButtons(["pptx", "pdf"]).replace(/<button class="btn" data-approve>.*?<\/button>/, "");
     } else {
       const sp = Object.assign({ photo: null, crop: { zoom: 100, x: 50, y: 50 }, housing: !!CT[r.contentType].housing, showWebsite: true, photoAsBackground: false }, r);
       const rep = await TGC.TPL.draw(cv, sp);
       items = TGC.GUARD.checkPiece(sp, rep);
-      $("#aiExportRow").innerHTML = exportButtons(F[r.format].exports).replace(/<button class="btn ghost" data-approve>.*?<\/button>/, "");
+      $("#aiExportRow").innerHTML = exportButtons(F[r.format].exports).replace(/<button class="btn" data-approve>.*?<\/button>/, "");
     }
     const s = paintChecks(items, "#aiChecksHidden", "#aiCheckSummary");
     $$("#aiExportRow .btn").forEach(b => { b.disabled = !s.ok; b.title = s.ok ? "" : "Open it in the builder to fix the Brand Check items."; });
     const fails = items.filter(i => i.level === "fail").map(i => i.msg);
     $("#aiNotes").innerHTML = (r.kind === "piece" ? `<b>${esc(F[r.format].name)}</b> · ${esc(TP[r.template].name)} · ${esc(TH[r.theme].name)}` : `<b>PowerPoint</b> · ${r.slides.length} slides · ${esc(TGC.DECK.DECK_THEMES[r.theme].name)}`)
-      + (fails.length ? `<br><span style="color:var(--fail)">To finish in the builder: ${esc(fails.slice(0, 3).join(" "))}</span>` : "");
+      + (fails.length ? `<span class="fix">To finish in the builder: ${esc(fails.slice(0, 3).join(" "))}</span>` : "");
     $("#aiActions").hidden = false;
   }
   $("#aiExportRow").addEventListener("click", e => {
@@ -670,9 +698,8 @@
     else runExport(b, b.dataset.export, { kind: "piece", spec: Object.assign({ photo: null, crop: { zoom: 100, x: 50, y: 50 }, housing: !!CT[r.contentType].housing, showWebsite: true }, r) });
   });
   $("#aiGo").addEventListener("click", () => { const t = requestText(); if (!$("#aiPrompt").value.trim()) return $("#aiPrompt").focus(); askClaude(t, false); });
-  $("#aiStop").addEventListener("click", () => AIS.abort && AIS.abort.abort());
   $("#aiRefineGo").addEventListener("click", () => { const t = $("#aiRefine").value.trim(); if (!t) return; $("#aiRefine").value = ""; askClaude(t, true); });
-  $("#aiReset").addEventListener("click", () => { AIS.messages = []; AIS.result = null; AIS.last = null; $("#convo").innerHTML = ""; $("#refineWrap").hidden = true; $("#aiStage").innerHTML = '<p class="hint" style="margin:0;text-align:center">Your design will appear here.</p>'; $("#aiStrip").hidden = true; $("#aiActions").hidden = true; $("#aiNotes").innerHTML = ""; $("#aiExportRow").innerHTML = ""; $("#aiCheckSummary").hidden = true; });
+  $("#aiReset").addEventListener("click", () => { AIS.messages = []; AIS.result = null; AIS.last = null; $("#convo").innerHTML = ""; $("#refineWrap").hidden = true; $("#convoCard").hidden = true; $("#aiStage").innerHTML = `<div class="empty-state"><img src="${B.logos.markColor}" alt="">Your design will appear here.</div>`; $("#aiStrip").hidden = true; $("#aiActions").hidden = true; $("#aiNotes").innerHTML = ""; $("#aiExportRow").innerHTML = ""; $("#aiCheckSummary").hidden = true; });
   $("#aiOpenBuilder").addEventListener("click", () => {
     const r = AIS.result; if (!r) return;
     if (r.kind === "deck") { S.format = "presentation"; S.deck = { title: r.title, theme: r.theme, slides: JSON.parse(JSON.stringify(r.slides)) }; S.slide = 0; }
@@ -701,65 +728,50 @@
   });
 
   /* ===================================================== BRAND SNAPSHOT */
+  const card = (title, badge, body, cls) => `<div class="financial-section ${cls || ""}"><div class="card-header"><h4>${esc(title)}</h4>${badge ? `<div class="excel-card-badge">${esc(badge)}</div>` : ""}</div>${body}</div>`;
+  const divider = () => `<hr class="home-divider">`;
   function buildSnapshot() {
     const L = B.logos, C = B.colors;
+    const logoBox = (src, bg, cap, dark) => `<div class="logo-box ${dark ? "dark" : "light"}" style="background:${bg}"><img src="${src}" alt="${esc(cap)}"><span class="cap">${esc(cap)}</span></div>`;
     const fontRows = ["headline", "subhead", "body", "accent", "logo"].map(k => {
       const f = B.fonts[k];
-      const sample = { headline: "RELENTLESS PURSUIT", subhead: "Helvetica Neue Bold", body: "Century Gothic for all body copy.", accent: "Excellence", logo: "" }[k];
-      const css = k === "logo" ? "" : `font-family:'${f.family}','${f.standIn}';font-weight:${k === "body" || k === "accent" ? 400 : 700}`;
-      return `<div class="type-row">${k === "logo" ? `<div class="spec" style="font-size:1rem"><b>Steelfish Bold</b></div>` : `<div class="spec" style="${css}">${esc(sample)}</div>`}
+      const sample = { headline: "RELENTLESS PURSUIT", subhead: "Helvetica Neue Bold", body: "Century Gothic for all body copy.", accent: "Excellence" }[k];
+      const css = `font-family:'${f.family}','${f.standIn}';font-weight:${k === "body" || k === "accent" ? 400 : 700}`;
+      return `<div class="type-row">${k === "logo" ? `<div class="spec" style="font-size:1.05rem;font-weight:600">Steelfish Bold</div>` : `<div class="spec" style="${css}">${esc(sample)}</div>`}
         <small><b>${esc(f.brand)}</b> · ${esc(f.case)} · ${esc(f.use)}${f.standIn ? ` Web stand-in: ${esc(f.standIn)}.` : ""}</small></div>`;
     }).join("");
-    $("#snap").innerHTML = `
-      <div class="snap-hd"><div><h2>BRAND SNAPSHOT</h2><p>${esc(B.tagline)}</p></div><img src="${L.horizontalReverse}" alt="The Garrett Companies"></div>
-      <div class="snap-body">
-        <div>
-          <h5>LOGOS</h5>
-          <div class="logo-boxes">
-            <div class="logo-box" style="background:#fff"><img src="${L.horizontalColor}" alt="Primary horizontal logo, full color"></div>
-            <div class="logo-box" style="background:#333E48"><img src="${L.horizontalReverse}" alt="Horizontal logo, white"></div>
-            <div class="logo-box" style="background:#0070B9"><img src="${L.horizontalReverse}" alt="Horizontal logo on blue"></div>
-            <div class="logo-box" style="background:#282828"><img src="${L.horizontalReverse}" alt="Horizontal logo on charcoal"></div>
-            <div class="logo-box tall" style="background:#fff"><img src="${L.stackedColor}" alt="Stacked logo"></div>
-            <div class="logo-box tall" style="background:#E6E7E8"><img src="${L.markColor}" alt="Logo-mark"></div>
-          </div>
-        </div>
-        <div>
-          <h5>LOGO RULES</h5>
-          <ul>${B.logoRules.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
-          <h5 style="margin-top:1.2rem">NEVER</h5>
-          <div class="pills">${B.logoMisuse.map(r => `<span class="pill no">${esc(r.replace(/^Do not /, ""))}</span>`).join("")}</div>
-        </div>
-        <div class="full">
-          <h5>COLOR PALETTE <span style="font-family:Poppins;font-size:.8rem;letter-spacing:0;color:#7792A5">click a color to copy its hex</span></h5>
-          <div class="palette">${Object.values(C).map(c => `<button class="chip-btn" data-hex="${c.hex}"><div class="c" style="background:${c.hex}"></div><div class="t"><b>${esc(c.name)}</b>HEX ${c.hex}<br>RGB ${c.rgb}<br>CMYK ${c.cmyk}<br>${esc(c.pms)}</div></button>`).join("")}</div>
-        </div>
-        <div><h5>TYPOGRAPHY</h5>${fontRows}</div>
-        <div>
-          <h5>VOICE &amp; TONE</h5>
-          <div class="pills">${B.voice.adjectives.map(a => `<span class="pill">${esc(a)}</span>`).join("")}</div>
-          <div class="pills">${B.voice.characteristics.map(a => `<span class="pill gold">${esc(a)}</span>`).join("")}</div>
-          <div class="pills">${B.voice.notThis.map(a => `<span class="pill no">${esc(a)}</span>`).join("")}</div>
-          <h5 style="margin-top:1.2rem">TAGLINE</h5>
-          <p class="tagline">${esc(B.tagline.toUpperCase())}</p>
-          <h5 style="margin-top:1rem">NARRATIVES</h5>
-          <ul>${B.narratives.slice(0, 7).map(n => `<li>${esc(n)}</li>`).join("")}</ul>
-        </div>
-        <div class="full"><h5>CORE VALUES</h5><div class="values">${B.values.map(v => `<div><b>${esc(v.name.toUpperCase())}</b>${esc(v.text)}</div>`).join("")}</div></div>
-        <div><h5>ICONOGRAPHY</h5><div class="icon-grid">${Object.values(B.icons).map(i => `<img src="${i.src}" alt="${esc(i.name)}" title="${esc(i.name)}">`).join("")}</div>
-          <p class="hint" style="margin-top:.6rem">Simple, consistent icons for symbolism and clarity. Use the provided files only.</p></div>
-        <div><h5>PATTERNS &amp; TEXTURES</h5><div class="tex-grid">
+    $("#snap").innerHTML =
+      card("Logos", "Use the provided files only", `<div class="logo-boxes">
+          ${logoBox(L.horizontalColor, "#fff", "Primary · full color", false)}
+          ${logoBox(L.horizontalReverse, "#333E48", "On slate", true)}
+          ${logoBox(L.horizontalReverse, "#0070B9", "On blue", true)}
+          ${logoBox(L.horizontalReverse, "#282828", "On charcoal", true)}
+          ${logoBox(L.stackedColor, "#fff", "Stacked · large scale", false)}
+          ${logoBox(L.markColor, "#E6E7E8", "Logo-mark", false)}</div>`, "span-two") +
+      card("Logo Rules", "", `<ul class="rule-list">${B.logoRules.map(r => `<li>${esc(r)}</li>`).join("")}</ul>`) +
+      card("Logo Misuse", "Never", `<ul class="rule-list no">${B.logoMisuse.map(r => `<li>${esc(r)}</li>`).join("")}</ul>`) +
+      divider() +
+      card("Color Palette", "Click to copy HEX", `<div class="palette">${Object.values(C).map(c => `<button class="chip-btn" data-hex="${c.hex}" title="Copy ${c.hex}"><div class="c" style="background:${c.hex}"></div><div class="t"><b>${esc(c.name)}</b>HEX ${c.hex}<br>RGB ${c.rgb}<br>CMYK ${c.cmyk}<br>${esc(c.pms)}</div></button>`).join("")}</div>`, "span-two") +
+      card("Typography", "4 roles", fontRows) +
+      card("Voice & Tone", "", `
+          <div class="pill-group"><span>Adjectives</span><div class="pills">${B.voice.adjectives.map(a => `<span class="pill">${esc(a)}</span>`).join("")}</div></div>
+          <div class="pill-group"><span>Characteristics</span><div class="pills">${B.voice.characteristics.map(a => `<span class="pill gold">${esc(a)}</span>`).join("")}</div></div>
+          <div class="pill-group"><span>What we are not</span><div class="pills">${B.voice.notThis.map(a => `<span class="pill no">${esc(a)}</span>`).join("")}</div></div>
+          <p class="tagline">${esc(B.tagline.toUpperCase())}</p>`) +
+      divider() +
+      card("Core Values", "8 values", `<div class="values">${B.values.map(v => `<div><b>${esc(v.name.toUpperCase())}</b>${esc(v.text)}</div>`).join("")}</div>`, "span-two") +
+      card("Narratives", "Headline starters", `<ul class="rule-list plain">${B.narratives.map(n => `<li>${esc(n)}</li>`).join("")}</ul>`) +
+      card("Audiences & Post Targets", "", `<table class="kv">${Object.entries(B.audiences).map(([t, a]) => `<tr><th>${esc(t)}</th><td>${esc(a.join(", "))}</td></tr>`).join("")}</table>
+          <div class="pill-group" style="margin-top:1.25rem"><span>Social post targets</span><div class="pills">${Object.values(CT).map(c => `<span class="pill">${esc(c.name)}</span>`).join("")}</div></div>`) +
+      divider() +
+      card("Iconography", "Business · Perks & Benefits", `<div class="icon-grid">${Object.values(B.icons).map(i => `<img src="${i.src}" alt="${esc(i.name)}" title="${esc(i.name)}">`).join("")}</div>`) +
+      card("Patterns, Textures & Photography", "", `<div class="tex-grid">
             <div style="background-image:url(${B.textures.concrete.src})"></div><div style="background-image:url(${B.textures.concrete2.src})"></div>
             <div style="background:#fff url(${B.textures.blueprintLines.src}) center/cover"></div><div style="background-image:url(${B.textures.blueprint.src})"></div></div>
-          <h5 style="margin-top:1.2rem">PHOTOGRAPHY</h5>
-          <ul><li><b>Lifestyle:</b> ${esc(B.photography.lifestyle)}</li><li><b>Project:</b> ${esc(B.photography.project)}</li></ul></div>
-        <div><h5>AUDIENCES</h5><ul>${Object.entries(B.audiences).map(([t, a]) => `<li><b>${esc(t)}:</b> ${esc(a.join(", "))}</li>`).join("")}</ul>
-          <h5 style="margin-top:1.2rem">SOCIAL POST TARGETS</h5><div class="pills">${Object.values(CT).map(c => `<span class="pill">${esc(c.name)}</span>`).join("")}</div></div>
-        <div><h5>FAIR HOUSING</h5><div class="logo-box" style="background:#fff;justify-content:flex-start"><img src="${B.housing.black}" alt="Fair housing marks" style="max-height:52px"></div>
-          <p class="hint" style="margin-top:.6rem">${esc(B.housing.note)} The Studio adds them automatically to leasing and resident pieces.</p>
-          <h5 style="margin-top:1.2rem">CONTACT</h5>
-          <ul><li>${esc(B.websiteDisplay)} · ${esc(B.phone)}</li>${B.offices.map(o => `<li><b>${esc(o.city)}:</b> ${esc(o.lines.join(", "))}</li>`).join("")}</ul></div>
-      </div>`;
+          <table class="kv" style="margin-top:1.1rem"><tr><th>Lifestyle</th><td>${esc(B.photography.lifestyle)}</td></tr><tr><th>Project</th><td>${esc(B.photography.project)}</td></tr></table>`) +
+      card("Fair Housing", "Required on housing ads", `<div class="logo-box light" style="aspect-ratio:auto;min-height:110px;background:#fff"><img src="${B.housing.black}" alt="Fair housing marks" style="max-height:54px"></div>
+          <p class="hint" style="margin-top:1rem">${esc(B.housing.note)} The Studio adds them automatically to leasing and resident pieces.</p>`) +
+      card("Offices & Contact", "", `<table class="kv"><tr><th>Web</th><td>${esc(B.websiteDisplay)}</td></tr><tr><th>Phone</th><td>${esc(B.phone)}</td></tr>${B.offices.map(o => `<tr><th>${esc(o.city)}</th><td>${esc(o.lines.join(", "))}</td></tr>`).join("")}</table>`);
     $("#snap").addEventListener("click", async e => { const b = e.target.closest("[data-hex]"); if (b) { await copy(b.dataset.hex); toast(`Copied ${b.dataset.hex}`); } });
   }
   $("#printSnap").addEventListener("click", () => window.print());
@@ -767,18 +779,19 @@
   /* ======================================================= ASSET LIBRARY */
   function buildLibrary() {
     const L = B.logos;
-    const tile = (src, name, bg, file) => `<div class="asset"><div class="pv" style="background:${bg}"><img src="${src}" alt="${esc(name)}" loading="lazy"></div><div class="meta"><span>${esc(name)}</span><a href="${src}" download="${file || src.split("/").pop()}">Download</a></div></div>`;
-    const sec = (title, hint, tiles) => `<div class="card lib-section"><div class="card-header"><h4>${esc(title)}</h4></div>${hint ? `<p class="hint">${hint}</p>` : ""}<div class="lib-grid">${tiles}</div></div>`;
+    const tile = (src, name, bg, file) => `<div class="asset"><div class="pv" style="background:${bg}"><img src="${src}" alt="${esc(name)}" loading="lazy"></div><div class="meta"><span title="${esc(name)}">${esc(name)}</span><a href="${src}" download="${file || src.split("/").pop()}">Download</a></div></div>`;
     $("#library").innerHTML =
-      sec("Logos", "PNG files for everyday use. Use the white versions on photos and colored backgrounds; full color only on white, black, or blue.",
-        tile(L.horizontalColor, "Horizontal, full color", "#fff") + tile(L.horizontalReverse, "Horizontal, white", "#333E48") + tile(L.horizontalBW, "Horizontal, grayscale", "#fff") +
-        tile(L.stackedColor, "Stacked, full color", "#fff") + tile(L.stackedReverse, "Stacked, white", "#0070B9") + tile(L.stackedBW, "Stacked, grayscale", "#fff") +
-        tile(L.markColor, "Logo-mark, full color", "#fff") + tile(L.markWhite, "Logo-mark, white", "#333E48")) +
-      sec("Icons", "Brand business, perks and benefits icons.", Object.values(B.icons).map(i => tile(i.src, i.name, "#f8f9fb")).join("")) +
-      sec("Patterns & textures", "", Object.values(B.textures).map(t => `<div class="asset"><div class="pv" style="background-image:url(${t.src});background-color:#fff"></div><div class="meta"><span>${esc(t.name)}</span><a href="${t.src}" download>Download</a></div></div>`).join("")) +
-      sec("Fair housing marks", "Required on anything that advertises housing to renters.", tile(B.housing.black, "Housing marks, black", "#fff") + tile(B.housing.white, "Housing marks, white", "#333E48")) +
-      `<div class="card"><div class="card-header"><h4>Need vector files, fonts, or affiliate logos?</h4></div><p class="hint">EPS, AI, SVG and PDF originals, the licensed fonts, affiliate brand logos and Teams backgrounds live in the Marketing SharePoint.</p>
-       <div class="btn-row"><a class="btn dark" href="${esc(CFG.brandFolderUrl || B.sharepointBranding)}" target="_blank" rel="noopener">Open the Branding folder</a></div></div>`;
+      card("Logos", "PNG", `<p class="hint">White versions go on photos and colored backgrounds. Full color only on white, black, or blue.</p><div class="lib-grid">${
+        tile(L.horizontalColor, "Horizontal · full color", "#fff") + tile(L.horizontalReverse, "Horizontal · white", "#333E48") + tile(L.horizontalBW, "Horizontal · grayscale", "#fff") +
+        tile(L.stackedColor, "Stacked · full color", "#fff") + tile(L.stackedReverse, "Stacked · white", "#0070B9") + tile(L.stackedBW, "Stacked · grayscale", "#fff") +
+        tile(L.markColor, "Logo-mark · full color", "#fff") + tile(L.markWhite, "Logo-mark · white", "#333E48")}</div>`, "span-two") +
+      divider() +
+      card("Icons", `${Object.keys(B.icons).length} icons`, `<div class="lib-grid">${Object.values(B.icons).map(i => tile(i.src, i.name, "#f8f9fb")).join("")}</div>`, "span-two") +
+      divider() +
+      card("Patterns & Textures", "", `<div class="lib-grid">${Object.values(B.textures).map(t => `<div class="asset"><div class="pv" style="background-image:url(${t.src});background-color:#fff"></div><div class="meta"><span>${esc(t.name)}</span><a href="${t.src}" download>Download</a></div></div>`).join("")}</div>`) +
+      card("Fair Housing Marks", "Required on housing ads", `<div class="lib-grid">${tile(B.housing.black, "Housing marks · black", "#fff") + tile(B.housing.white, "Housing marks · white", "#333E48")}</div>`) +
+      card("Vector Files, Fonts & Affiliate Logos", "SharePoint", `<p class="hint">EPS, AI, SVG and PDF originals, the licensed fonts, affiliate brand logos and Teams backgrounds live in the Marketing SharePoint Branding folder.</p>
+        <div class="btn-row"><a class="btn dark" href="${esc(CFG.brandFolderUrl || B.sharepointBranding)}" target="_blank" rel="noopener">Open the Branding folder</a></div>`, "span-two");
   }
 
   /* ================================================================ FONTS */
@@ -786,7 +799,7 @@
     const roles = [["TGC Headline", "DIN Condensed"], ["TGC Subhead", "Helvetica Neue"], ["TGC Body", "Century Gothic"], ["TGC Accent", "Cosmoball"]];
     const loaded = roles.filter(([fam]) => Array.from(document.fonts).some(f => f.family.replace(/"/g, "") === fam && f.status === "loaded"));
     const missing = roles.filter(r => !loaded.includes(r)).map(r => r[1]);
-    $("#fontMeta").textContent = missing.length ? `Fonts: ${loaded.length}/4 brand fonts found · stand-ins for ${missing.join(", ")}` : "Fonts: all brand fonts found";
+    $("#fontMeta").textContent = missing.length ? `Brand fonts: ${loaded.length} of 4 installed` : "Brand fonts: all installed";
     $("#fontMeta").title = missing.length ? "Add the licensed font files to assets/fonts (see README) or install them on this computer for exact brand type." : "";
   }
 
@@ -795,8 +808,6 @@
     restore();
     buildFormatControls();
     buildClaudeView();
-    $("#buildInfo").textContent = `Brand Book 2026 · ${Object.keys(TP).length} layouts · ${Object.keys(F).length} formats`;
-    $$(".studio-tabs button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
     $("#viewSelector").addEventListener("change", e => setView(e.target.value));
     window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (VIEW_TITLES[v] && v !== S.view) setView(v); });
     document.addEventListener("paste", e => {
@@ -804,6 +815,7 @@
       const it = Array.from(e.clipboardData && e.clipboardData.items || []).find(i => i.type.startsWith("image/"));
       if (it) { e.preventDefault(); setPhoto(it.getAsFile()); }
     });
+    const t0 = Date.now();
     await TGC.R.preload();
     fontStatus();
     refreshCreate(true);
@@ -811,6 +823,8 @@
     setView(VIEW_TITLES[v] ? v : "create");
     // hidden list for Claude-view checks (summary only is shown)
     const ul = document.createElement("ul"); ul.id = "aiChecksHidden"; ul.hidden = true; document.body.appendChild(ul);
+    const boot = $("#bootOverlay");
+    setTimeout(() => { boot.classList.add("eg-fade-out"); setTimeout(() => boot.remove(), 400); }, Math.max(0, 900 - (Date.now() - t0)));
   }
   boot();
 
