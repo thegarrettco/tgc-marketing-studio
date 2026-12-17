@@ -1,0 +1,42 @@
+/* ==========================================================================
+   FONTS
+   Each brand role tries, in order:
+     1. the licensed brand font installed on the computer (local),
+     2. the licensed brand font file in assets/fonts/ (see assets/fonts/README.md),
+     3. a free, look-alike stand-in bundled in vendor/fonts/.
+   So the Studio always renders on-brand, and renders exactly on-brand once
+   the licensed files are added.
+   ========================================================================== */
+
+/* ---- Brand roles ------------------------------------------------------- */
+@font-face {
+  font-family: "TGC Headline"; font-weight: 700; font-style: normal; font-display: swap;
+  src: local("DIN Condensed Bold"), local("DINCondensed-Bold"),
+       url("../assets/fonts/DINCondensed-Bold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "TGC Subhead"; font-weight: 700; font-style: normal; font-display: swap;
+  src: local("Helvetica Neue Bold"), local("HelveticaNeue-Bold"),
+       url("../assets/fonts/HelveticaNeue-Bold.otf") format("opentype");
+}
+@font-face {
+  font-family: "TGC Body"; font-weight: 400; font-style: normal; font-display: swap;
+  src: local("Century Gothic"), local("CenturyGothic"), local("Century Gothic Std"), local("CenturyGothicStd"),
+       url("../assets/fonts/CenturyGothicStd.otf") format("opentype");
+}
+@font-face {
+  font-family: "TGC Accent"; font-weight: 400; font-style: normal; font-display: swap;
+  src: local("Cosmoball Script"), local("CosmoballScript"),
+       url("../assets/fonts/CosmoballScript.otf") format("opentype");
+}
+
+/* ---- Free stand-ins (SIL Open Font License, see vendor/fonts) ----------- */
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url("../vendor/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter";            font-weight: 700; font-display: swap; src: url("../vendor/fonts/inter-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Questrial";        font-weight: 400; font-display: swap; src: url("../vendor/fonts/questrial-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Kaushan Script";   font-weight: 400; font-display: swap; src: url("../vendor/fonts/kaushan-script-latin-400-normal.woff2") format("woff2"); }
+
+/* ---- Interface font (same as the EG / Asset Management dashboards) ------ */
+@font-face { font-family: "Poppins"; font-weight: 300; font-display: swap; src: local("Poppins Light"), url("../vendor/fonts/poppins-latin-300-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 400; font-display: swap; src: local("Poppins"), url("../vendor/fonts/poppins-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 600; font-display: swap; src: local("Poppins SemiBold"), url("../vendor/fonts/poppins-latin-600-normal.woff2") format("woff2"); }

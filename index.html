@@ -1,1 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TGC Marketing Studio</title>
+  <meta name="description" content="Self-service, on-brand marketing for every team at The Garrett Companies." />
+  <link rel="icon" type="image/png" href="assets/logos/tgc-logomark-color.png" />
+  <link rel="apple-touch-icon" href="assets/logos/tgc-logomark-color.png" />
+  <link rel="stylesheet" href="css/fonts.css" />
+  <link rel="stylesheet" href="css/studio.css" />
+</head>
+<body>
+  <header>
+    <h1>
+      <a href="#create" class="logo-link" aria-label="TGC Marketing Studio home">
+        <img src="assets/logos/tgc-logo-horizontal-reverse.png" alt="The Garrett Companies" class="logo-desktop">
+        <img src="assets/logos/tgc-logomark-white.png" alt="The Garrett Companies" class="logo-mobile">
+      </a>
+      <span class="app-name">Marketing Studio</span>
+    </h1>
+    <div class="dropdown-container">
+      <select id="viewSelector" aria-label="Workspace">
+        <option value="create">Create a piece</option>
+        <option value="claude">Ask Claude to make it</option>
+        <option value="brand">Brand snapshot</option>
+        <option value="library">Asset library</option>
+      </select>
+      <select id="formatSelector" aria-label="Format"></select>
+    </div>
+  </header>
 
+  <div class="content">
+    <div class="project-header">
+      <h2 id="pageTitle">Marketing Studio</h2>
+      <h3 id="pageSub">On-brand social posts, flyers, stories and decks, made by anyone at TGC.</h3>
+    </div>
+
+    <nav class="studio-tabs" role="tablist" aria-label="Workspace">
+      <button role="tab" data-view="create" aria-selected="true">Create a piece</button>
+      <button role="tab" data-view="claude" aria-selected="false">Ask Claude<span class="claude-dot" id="claudeDot" hidden></span></button>
+      <button role="tab" data-view="brand" aria-selected="false">Brand snapshot</button>
+      <button role="tab" data-view="library" aria-selected="false">Asset library</button>
+    </nav>
+
+    <!-- ============================== CREATE ============================== -->
+    <section class="view active" id="view-create" aria-label="Create">
+      <div class="main-grid">
+        <div class="left-column">
+
+          <div class="card">
+            <div class="card-header"><div class="title"><span class="step">1</span><h4>What are you making?</h4></div></div>
+            <div class="format-grid" id="formatGrid"></div>
+            <div id="contentTypeWrap">
+              <label class="lbl" for="contentType">What is it about?</label>
+              <select id="contentType" class="full"></select>
+              <p class="field-hint" id="contentTypeHint"></p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="title"><span class="step">2</span><h4>Pick a look</h4></div></div>
+            <div id="tplSection">
+              <p class="hint">Every layout is pre-approved. Pick the one that fits your message.</p>
+              <div class="tpl-grid" id="tplGrid"></div>
+            </div>
+            <label class="lbl">Color theme</label>
+            <div class="swatches" id="themeSwatches"></div>
+          </div>
+
+          <div class="card" id="contentCard">
+            <div class="card-header">
+              <div class="title"><span class="step">3</span><h4>Your content</h4></div>
+              <button class="btn small gold" id="draftWithClaude" hidden>Draft with Claude</button>
+            </div>
+            <div id="draftBox" hidden>
+              <textarea id="draftPrompt" placeholder="Tell Claude what this is about, with the facts. e.g. Congratulate Maria Lopez, our new Director of Safety in Denver."></textarea>
+              <div class="btn-row" style="margin-top:.6rem"><button class="btn small" id="draftGo">Write it</button><button class="btn small ghost" id="draftCancel">Cancel</button><span class="status" id="draftStatus"></span></div>
+            </div>
+            <div id="fieldsWrap"></div>
+            <div id="photoWrap"></div>
+            <div id="iconWrap"></div>
+            <div id="toggleWrap"></div>
+          </div>
+
+          <div class="card" id="captionCard">
+            <div class="card-header"><div class="title"><span class="step">4</span><h4>Caption</h4></div></div>
+            <p class="hint">For the post itself. Emoji are fine here, not on the graphic.</p>
+            <textarea id="caption" rows="5" placeholder="Write the caption that goes with your post."></textarea>
+            <label class="lbl" for="hashtags">Hashtags</label>
+            <input type="text" id="hashtags" placeholder="#TheGarrettCompanies" />
+            <div class="caption-tools"><span class="status" id="captionCount"></span><button class="btn small ghost" id="copyCaption">Copy caption + hashtags</button></div>
+          </div>
+        </div>
+
+        <div class="right-column">
+          <div class="card preview-card">
+            <div class="card-header"><h4>Preview</h4><span class="check-summary ok" id="checkSummary">Ready</span></div>
+            <div class="stage"><canvas id="preview" width="1080" height="1080" aria-label="Preview of your design"></canvas></div>
+            <div class="stage-meta"><span id="sizeMeta"></span><span id="fontMeta"></span></div>
+            <div class="slide-strip" id="slideStrip" hidden></div>
+            <div class="export-row" id="exportRow"></div>
+            <div class="checklist">
+              <b>Before you post or print</b>
+              <label><input type="checkbox"> Names, dates, numbers and details are correct</label>
+              <label><input type="checkbox"> I have permission to use the photo</label>
+              <label><input type="checkbox"> Marketing has approved it (required for external or paid pieces)</label>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h4>Brand check</h4></div>
+            <ul class="checks" id="checks"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== CLAUDE ============================== -->
+    <section class="view" id="view-claude" aria-label="Ask Claude">
+      <div class="main-grid">
+        <div class="left-column">
+          <div class="card">
+            <div class="card-header"><h4>Describe what you need</h4><span class="claude-badge" id="claudeBadge"></span></div>
+            <p class="hint">Say what it's for, who it's for, and the facts (names, dates, places, numbers). Claude picks a pre-approved layout and writes on-voice copy. It can't break the brand rules.</p>
+            <textarea id="aiPrompt" class="prompt-area" placeholder="e.g. An Instagram post congratulating our Denver team on being named a Top Workplace by the Denver Post for the second year in a row."></textarea>
+            <div class="row2">
+              <div><label class="lbl" for="aiFormat">Format</label><select id="aiFormat" class="full"></select></div>
+              <div><label class="lbl" for="aiAudience">Audience</label>
+                <select id="aiAudience" class="full">
+                  <option value="">Let Claude decide</option>
+                  <option>Internal employees</option><option>Future employees</option><option>Bankers / investors</option>
+                  <option>Third party vendors</option><option>Municipalities</option><option>Local communities</option>
+                  <option>Current renters</option><option>Prospective renters</option>
+                </select></div>
+            </div>
+            <label class="toggle"><input type="checkbox" id="aiHasPhoto"> I have a photo to use</label>
+            <div class="btn-row" style="margin-top:1rem"><button class="btn gold" id="aiGo">Create with Claude</button><button class="btn ghost" id="aiStop" hidden>Stop</button><span class="status" id="aiStatus"></span></div>
+            <div class="chips" id="aiChips"></div>
+            <div class="convo" id="convo"></div>
+            <div id="refineWrap" hidden>
+              <label class="lbl" for="aiRefine">Ask for changes</label>
+              <textarea id="aiRefine" rows="2" placeholder="e.g. Make the headline punchier and switch to the slate theme."></textarea>
+              <div class="btn-row" style="margin-top:.6rem"><button class="btn" id="aiRefineGo">Update it</button><button class="btn ghost" id="aiReset">Start over</button></div>
+            </div>
+          </div>
+
+          <div class="card" id="manualClaude" hidden>
+            <div class="card-header"><h4>Use Claude without the connection</h4></div>
+            <div class="notice">Claude isn't connected to the Studio yet (an admin adds the Worker URL in <code>js/config.js</code>). You can still use it: copy the prompt, paste it into Claude.ai, then paste Claude's reply back here.</div>
+            <div class="btn-row" style="margin-top:1rem"><button class="btn dark" id="copyPortable">1. Copy prompt for Claude</button><a class="btn ghost" href="https://claude.ai/new" target="_blank" rel="noopener">2. Open Claude.ai</a></div>
+            <label class="lbl" for="pasteReply">3. Paste Claude's reply</label>
+            <textarea id="pasteReply" rows="4" placeholder='{"tool":"create_marketing_piece","input":{...}}'></textarea>
+            <div class="btn-row" style="margin-top:.6rem"><button class="btn" id="importReply">4. Build it</button><span class="status" id="importStatus"></span></div>
+          </div>
+        </div>
+
+        <div class="right-column">
+          <div class="card preview-card">
+            <div class="card-header"><h4>Claude's result</h4><span class="check-summary ok" id="aiCheckSummary" hidden></span></div>
+            <div class="stage" id="aiStage"><p class="hint" style="margin:0;text-align:center">Your design will appear here.</p></div>
+            <div class="slide-strip" id="aiStrip" hidden></div>
+            <div id="aiNotes" class="hint" style="margin-top:.8rem"></div>
+            <div class="btn-row" id="aiActions" hidden>
+              <button class="btn" id="aiOpenBuilder">Fine-tune in the builder</button>
+            </div>
+            <div class="export-row" id="aiExportRow"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== BRAND =============================== -->
+    <section class="view" id="view-brand" aria-label="Brand snapshot">
+      <div class="card snap" id="snap"></div>
+      <div class="btn-row noprint" style="justify-content:center;margin-top:1rem"><button class="btn dark" id="printSnap">Print or save as PDF</button></div>
+    </section>
+
+    <!-- ============================== LIBRARY ============================= -->
+    <section class="view" id="view-library" aria-label="Asset library">
+      <div id="library"></div>
+    </section>
+  </div>
+
+  <footer class="app-foot">The Garrett Companies &middot; Marketing Studio &middot; <span id="buildInfo"></span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="vendor/pptxgen.bundle.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/brand.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/deck.js"></script>
+  <script src="js/guard.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

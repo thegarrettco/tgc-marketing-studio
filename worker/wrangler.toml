@@ -1,0 +1,13 @@
+name = "tgc-marketing-studio"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Comma-separated list of sites allowed to call this Worker.
+# Replace with your GitHub Pages URL (and any local test URL).
+ALLOWED_ORIGINS = "https://YOUR-ORG.github.io,http://localhost:8080"
+CLAUDE_MODEL = "claude-sonnet-5-5"
+
+# Secrets are NOT stored here. Add them with:
+#   npx wrangler secret put ANTHROPIC_API_KEY
+#   npx wrangler secret put STUDIO_ACCESS_CODE   (optional)
