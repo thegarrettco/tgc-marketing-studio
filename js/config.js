@@ -7,7 +7,7 @@ window.TGC_CONFIG = {
      Example: "https://tgc-marketing-studio.<your-account>.workers.dev"
      Leave empty and the Studio still works: "Ask Claude" switches to a
      copy-the-prompt / paste-the-reply flow that works with Claude.ai.      */
-  workerUrl: "",
+  workerUrl: "http://tgc-marketing-studio.bshives.workers.dev/",
 
   /* Optional shared passcode. If you set STUDIO_ACCESS_CODE on the Worker,
      put the same value here. (Light protection only — the code is visible
