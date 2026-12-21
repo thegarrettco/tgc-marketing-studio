@@ -127,18 +127,46 @@
   const ON_PHOTO = { ink: "#FFFFFF", body: "rgba(255,255,255,0.88)", muted: "rgba(255,255,255,0.7)", eyebrow: "#FDB82B", accent: "#FDB82B",
                      hair: "rgba(255,255,255,0.28)", logo: "reverse", housing: "white", dark: true };
 
+  /* Photography behind any layout. Dark themes: full-bleed photo under a brand
+     tint (the photo reads as texture, the type stays crisp). White theme: a clean
+     photo band on top (tall formats) or on the right (wide formats).            */
+  function backdrop(ctx, g, spec, th) {
+    R.paintBackground(ctx, g.W, g.H, th);
+    const fr = { top: g.top, right: g.W - g.m, band: null };
+    const ph = spec._photo;
+    if (ph) {
+      if (th.dark) {
+        R.cover(ctx, ph, 0, 0, g.W, g.H, spec.crop);
+        const [a, b] = (Array.isArray(th.bg) ? th.bg : [th.bg, th.bg]).map(R.hexToRgb);
+        const gr = ctx.createLinearGradient(0, 0, g.W * 0.4, g.H);
+        gr.addColorStop(0, `rgba(${a},0.78)`); gr.addColorStop(0.55, `rgba(${b},0.86)`); gr.addColorStop(1, `rgba(${b},0.94)`);
+        ctx.fillStyle = gr; ctx.fillRect(0, 0, g.W, g.H);
+      } else if (wideish(g)) {
+        const px = Math.round(g.W * (g.orient === "wide" ? 0.6 : 0.56));
+        R.cover(ctx, ph, px, 0, g.W - px, g.H, spec.crop);
+        fr.right = px - g.m;
+      } else {
+        const h = Math.round(g.H * (g.story ? 0.34 : g.orient === "portrait" || g.print ? 0.34 : 0.3));
+        R.cover(ctx, ph, 0, 0, g.W, h, spec.crop);
+        fr.top = Math.max(g.top, h + g.s * 0.055);
+      }
+    }
+    fr.g = Object.assign({}, g, { top: fr.top });
+    return fr;
+  }
+
   /* ============================================================ LAYOUTS */
   const T = {};
 
   /* Statement — type-led ------------------------------------------------ */
   T.statement = function (ctx, g, spec, th) {
-    R.paintBackground(ctx, g.W, g.H, th);
+    const fr = backdrop(ctx, g, spec, th); g = fr.g;
     const f = spec.fields || {};
-    const w = (wideish(g) ? 0.62 : 0.86) * g.W - g.m;
+    const w = Math.min((wideish(g) ? 0.62 : 0.86) * g.W - g.m, fr.right - g.m);
     const lh = label(ctx, g, th, f.eyebrow, g.m, g.top, w);
     const b = blocks(spec, th, g, { big: 1.1 });
     const res = run(g, ctx, area(g, g.m, w, lh), [b.headline, b.body, b.cta, b.details]);
-    footer(ctx, g, th, spec);
+    footer(ctx, g, th, spec, g.m, fr.right);
     return res;
   };
 
@@ -186,9 +214,9 @@
 
   /* Big Number ----------------------------------------------------------- */
   T.stat = function (ctx, g, spec, th) {
-    R.paintBackground(ctx, g.W, g.H, th);
+    const fr = backdrop(ctx, g, spec, th); g = fr.g;
     const f = spec.fields || {}, s = g.s;
-    const w = (wideish(g) ? 0.66 : 0.86) * g.W - g.m;
+    const w = Math.min((wideish(g) ? 0.66 : 0.86) * g.W - g.m, fr.right - g.m);
     const lh = label(ctx, g, th, f.eyebrow, g.m, g.top, w);
     const b = blocks(spec, th, g);
     const list = [
@@ -197,7 +225,7 @@
       b.body, b.details
     ];
     const res = run(g, ctx, area(g, g.m, w, lh), list);
-    footer(ctx, g, th, spec);
+    footer(ctx, g, th, spec, g.m, fr.right);
     return res;
   };
 
@@ -233,9 +261,9 @@
 
   /* Event — date-led -------------------------------------------------------- */
   T.event = function (ctx, g, spec, th) {
-    R.paintBackground(ctx, g.W, g.H, th);
+    const fr = backdrop(ctx, g, spec, th); g = fr.g;
     const f = spec.fields || {}, s = g.s;
-    const w = (wideish(g) ? 0.64 : 0.86) * g.W - g.m;
+    const w = Math.min((wideish(g) ? 0.64 : 0.86) * g.W - g.m, fr.right - g.m);
     const lh = label(ctx, g, th, f.eyebrow, g.m, g.top, w);
     const b = blocks(spec, th, g, { hlLines: 3 });
     const meta = [f.time, f.location].filter(Boolean).join("   \u00b7   ");
@@ -246,15 +274,15 @@
       b.cta, b.details
     ];
     const res = run(g, ctx, area(g, g.m, w, lh), list);
-    footer(ctx, g, th, spec);
+    footer(ctx, g, th, spec, g.m, fr.right);
     return res;
   };
 
   /* Key Points — numbered, editorial ----------------------------------------- */
   T.points = function (ctx, g, spec, th) {
-    R.paintBackground(ctx, g.W, g.H, th);
+    const fr = backdrop(ctx, g, spec, th); g = fr.g;
     const f = spec.fields || {}, s = g.s;
-    const w = (wideish(g) ? 0.66 : 0.86) * g.W - g.m;
+    const w = Math.min((wideish(g) ? 0.66 : 0.86) * g.W - g.m, fr.right - g.m);
     const lh = label(ctx, g, th, f.eyebrow, g.m, g.top, w);
     const b = blocks(spec, th, g, { hlLines: 3, big: 0.82 });
     b.headline.gap = s * 0.05;
@@ -283,7 +311,7 @@
     } : null;
     const res = run(g, ctx, area(g, g.m, w, lh), [b.headline, list, b.cta]);
     if (list && list._over) res.overflow.push("bullets");
-    footer(ctx, g, th, spec);
+    footer(ctx, g, th, spec, g.m, fr.right);
     return res;
   };
 
@@ -309,10 +337,10 @@
 
   /* Quote --------------------------------------------------------------------- */
   T.quote = function (ctx, g, spec, th) {
-    R.paintBackground(ctx, g.W, g.H, th);
+    const fr = backdrop(ctx, g, spec, th); g = fr.g;
     const f = spec.fields || {}, s = g.s;
     const q = (f.quote || "").replace(/^["\u201c]|["\u201d]$/g, "");
-    const w = (wideish(g) ? 0.72 : 0.86) * g.W - g.m;
+    const w = Math.min((wideish(g) ? 0.72 : 0.86) * g.W - g.m, fr.right - g.m);
     const lh = label(ctx, g, th, f.eyebrow, g.m, g.top, w);
     const list = [
       quoteMark(th.accent, s * (g.orient === "wide" ? 0.05 : 0.07)),
@@ -321,7 +349,7 @@
       { key: "role", role: "body", text: f.role, color: th.muted, max: s * 0.024 * g.k, min: s * 0.017, lines: 2, gap: 0 }
     ];
     const res = run(g, ctx, area(g, g.m, w, lh), list);
-    footer(ctx, g, th, spec);
+    footer(ctx, g, th, spec, g.m, fr.right);
     return res;
   };
 

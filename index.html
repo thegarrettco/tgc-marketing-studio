@@ -246,6 +246,23 @@
     </div>
   </div>
 
+  <!-- ======================================================= PHOTO BANK -->
+  <div class="modal" id="bankModal" hidden role="dialog" aria-modal="true" aria-labelledby="bankTitle">
+    <div class="modal-card bank-card">
+      <button class="modal-x" type="button" data-close aria-label="Close">×</button>
+      <p class="kicker dark"><i></i>Photo bank</p>
+      <h3 id="bankTitle">Choose a photo</h3>
+      <div class="bank-bar">
+        <select id="bankSource" aria-label="Photo source"></select>
+        <input type="search" id="bankSearch" placeholder="Search corporate photos (team, holiday, groundbreaking…)" aria-label="Search corporate photos" hidden />
+      </div>
+      <div class="bank-crumbs" id="bankCrumbs" hidden></div>
+      <div class="bank-chips" id="bankChips"></div>
+      <div class="bank-grid" id="bankGrid"></div>
+      <p class="hint bank-foot">Photos come straight from Marketing SharePoint: community Web Quality and Lifestyle folders, and corporate photography.</p>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="vendor/jspdf.umd.min.js"></script>
@@ -257,6 +274,7 @@
   <script src="js/deck.js"></script>
   <script src="js/guard.js"></script>
   <script src="js/ai.js"></script>
+  <script src="js/photos.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

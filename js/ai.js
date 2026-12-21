@@ -61,7 +61,7 @@ STRICT RULES
 6. No emoji anywhere in the design fields. Emoji are allowed sparingly in the social caption only.
 7. Never mention or describe the logo, colors, or fonts in the copy. The Studio handles them.
 8. Housing advertising (leasing, renters, resident events) must follow fair housing: no language that states or implies a preference for or against any group (familial status, age, religion, disability, race, sex, national origin, etc.). Describe the property and amenities, not the "ideal" resident.
-9. Photo layouts (photo, framed, spotlight) need a photo from the user. If the user has not said they have a photo, prefer a layout where the photo is optional and set needsPhoto=false; if a photo is clearly needed, set needsPhoto=true and describe the ideal shot in photoDirection using the brand photography style.
+9. Photography goes in almost everything. ${photoRule()}
 10. For social formats, also write a caption (2 to 5 sentences, on-voice, may end with a call to action) and up to 6 relevant hashtags. Always include #TheGarrettCompanies.
 
 DESIGN RESTRAINT (most important; think like a senior social designer)
@@ -72,7 +72,7 @@ DESIGN RESTRAINT (most important; think like a senior social designer)
 - When the user has a photo, a photo layout almost always wins. Without one, use statement, stat, event, points, or quote.
 - Theme guide: slate (default, premium), blue (energetic: hiring, culture, events), white (light, editorial: spotlights, partners, investors). Keep a series in the same theme.
 
-PHOTOGRAPHY STYLE
+${photoBankBlock()}PHOTOGRAPHY STYLE
 - Lifestyle: ${B.photography.lifestyle}
 - Project: ${B.photography.project}
 
@@ -100,6 +100,37 @@ ${slideList}
 When the user asks for changes, call the tool again with the complete updated piece (not just the changed fields).`;
   }
 
+  /* Photo bank context (filled in at start-up by js/photos.js). */
+  const bankOn = () => !!(TGC.PHOTOS && TGC.PHOTOS.ready());
+  const SUBJECTS = ["exterior", "pool", "amenities", "interiors", "lifestyle", "team", "event", "none"];
+  function photoRule() {
+    return bankOn()
+      ? "The Studio has a photo bank. Unless the user says they have their own photo, choose photography for the piece: set community (exact name from COMMUNITIES) when the piece is about a property, set photoSubject to the best kind of shot, and for corporate pieces set photoKeywords (e.g. \"team\", \"Christmas\", \"groundbreaking\") to search corporate photography. Every layout accepts a photo; photo, framed and spotlight need one. Use photoSubject \"none\" only for pieces that are clearly better type-only."
+      : "Photo layouts (photo, framed, spotlight) need a photo from the user. If the user has not said they have a photo, prefer a layout where the photo is optional and set needsPhoto=false; if a photo is clearly needed, set needsPhoto=true and describe the ideal shot in photoDirection using the brand photography style.";
+  }
+  function photoBankBlock() {
+    if (!bankOn()) return "";
+    const list = TGC.PHOTOS.state.communities.map(c => `- ${c.name}${c.area ? " (" + c.area + ")" : ""}`).join("\n");
+    return `COMMUNITIES (photo bank; use the exact name)\n${list}\n- Photo subjects: exterior, pool, amenities (clubhouse, fitness, lounges), interiors (kitchens, living rooms, bedrooms), lifestyle (people enjoying the community), team, event.\n- For decks, set community/photoSubject/photoKeywords for the cover photo; image slides get photos from the same place.\n\n`;
+  }
+  function photoProps() {
+    if (!bankOn()) return {};
+    return {
+      community: { type: "string", description: "Exact community name from COMMUNITIES when the piece is about a property. Leave empty for corporate pieces." },
+      photoSubject: { type: "string", enum: SUBJECTS, description: "Best kind of photo for this piece." },
+      photoKeywords: { type: "string", description: "For corporate pieces: 1 to 3 words to search corporate photography (e.g. team, holiday party, groundbreaking)." }
+    };
+  }
+  function cleanPhoto(inp, out) {
+    if (!bankOn()) return out;
+    const c = inp.community ? TGC.PHOTOS.findCommunity(inp.community) : null;
+    out.community = c ? c.name : "";
+    out.communityId = c ? c.id : "";
+    out.photoSubject = SUBJECTS.includes(inp.photoSubject) ? inp.photoSubject : (c ? "exterior" : "");
+    out.photoKeywords = clean(inp.photoKeywords, 40);
+    return out;
+  }
+
   /* ----------------------------------------------------------------- tools */
   function tools() {
     const S = { type: "string" };
@@ -123,6 +154,7 @@ When the user asks for changes, call the tool again with the complete updated pi
             caption: { type: "string", description: "Social caption (social formats only)." },
             hashtags: { type: "array", items: S, maxItems: 6 },
             altText: { type: "string", description: "Accessible alt text describing the finished graphic." },
+            ...photoProps(),
             needsPhoto: { type: "boolean" },
             photoDirection: { type: "string", description: "If a photo is needed, describe the ideal shot in one or two sentences." },
             notes: { type: "string", description: "One or two sentences to the user: what you made and anything they must fill in or check." }
@@ -137,6 +169,7 @@ When the user asks for changes, call the tool again with the complete updated pi
           type: "object",
           properties: {
             title: { type: "string", description: "Deck title (used in the slide footer)." },
+            ...photoProps(),
             theme: { type: "string", enum: keys(TGC.DECK.DECK_THEMES) },
             slides: {
               type: "array", minItems: 1, maxItems: 20,
@@ -190,6 +223,7 @@ When the user asks for changes, call the tool again with the complete updated pi
       photoDirection: clip(inp.photoDirection, 400),
       notes: clip(inp.notes, 600)
     };
+    cleanPhoto(inp, out);
     if (out.format === "presentation") out.format = "social-square";
     const f = inp.fields || {};
     keys(TGC.FIELDS).forEach(k => {
@@ -214,6 +248,7 @@ When the user asks for changes, call the tool again with the complete updated pi
       deck.slides.push(o);
     });
     if (!deck.slides.length) deck.slides = TGC.DECK.newDeck().slides;
+    cleanPhoto(inp, deck);
     return deck;
   }
 

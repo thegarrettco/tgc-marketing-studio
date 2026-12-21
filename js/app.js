@@ -60,7 +60,7 @@
     route: "home", tab: "claude", started: false,
     format: "social-square", contentType: "general", template: "statement", theme: "slate",
     fields: Object.assign({}, SAMPLES.general), touched: {},
-    photo: null, photoName: "", crop: { zoom: 100, x: 50, y: 50 },
+    photo: null, photoName: "", photoMeta: null, crop: { zoom: 100, x: 50, y: 50 },
     housingManual: false, showWebsite: true,
     caption: "", hashtags: "#TheGarrettCompanies",
     deck: TGC.DECK.newDeck(), slide: 0, projectId: null
@@ -76,7 +76,7 @@
   function save() {
     try {
       const keep = {}; ["format", "contentType", "template", "theme", "fields", "touched", "housingManual", "showWebsite", "caption", "hashtags", "slide", "crop", "started", "projectId"].forEach(k => keep[k] = S[k]);
-      keep.deck = Object.assign({}, S.deck, { slides: S.deck.slides.map(s => Object.assign({}, s, { photo: null })) });
+      keep.deck = Object.assign({}, S.deck, { photo: null, slides: S.deck.slides.map(s => Object.assign({}, s, { photo: null })) });
       localStorage.setItem(STORE, JSON.stringify(keep));
     } catch (e) { /* storage unavailable */ }
   }
@@ -316,7 +316,7 @@
   });
   function requestText(p, fmt, hasPhoto) {
     return [p, fmt ? `Format: ${fmt}${fmt === "presentation" ? " (use create_presentation)" : ""}.` : "",
-            hasPhoto ? "I have a photo to use in the design." : "I don't have a photo for this yet."].filter(Boolean).join("\n");
+            hasPhoto ? "I have a photo to use in the design." : TGC.PHOTOS.ready() ? "No photo attached: choose photography from the photo bank." : "I don't have a photo for this yet."].filter(Boolean).join("\n");
   }
   $("#composer").addEventListener("submit", e => {
     e.preventDefault();
@@ -380,33 +380,60 @@
     if (social) capCount();
   }
   function capCount() { const c = $("#capCount"); if (c) c.textContent = `${(S.caption || "").length.toLocaleString()} / 2,200`; }
+  /* Photo targets: "piece" (the post), "slide" (current slide), "cover" (deck cover). */
+  function photoOf(t) {
+    if (t === "cover") return { src: S.deck.photo, crop: S.deck.photoCrop, meta: S.deck.photoMeta };
+    if (t === "slide") { const sl = S.deck.slides[S.slide]; return { src: sl.photo, crop: sl.crop, meta: sl.photoMeta }; }
+    return { src: S.photo, crop: S.crop, meta: S.photoMeta, name: S.photoName };
+  }
+  function setPhotoData(t, data, meta) {
+    const crop = { zoom: 100, x: 50, y: 50 };
+    if (t === "cover") { S.deck.photo = data; S.deck.photoCrop = crop; S.deck.photoMeta = meta || null; }
+    else if (t === "slide") { const sl = S.deck.slides[S.slide]; sl.photo = data; sl.crop = crop; sl.photoMeta = meta || null; }
+    else { S.photo = data; S.crop = crop; S.photoMeta = meta || null; S.photoName = meta ? meta.label : ""; }
+  }
+  const photoLabel = m => m ? (m.label || [m.subject, m.community].filter(Boolean).join(" · ")) : "";
+  function photoBoxHTML(t, title, required) {
+    const p = photoOf(t), cr = p.crop || { zoom: 100, x: 50, y: 50 };
+    const bankBtn = `<button class="btn small dark" type="button" data-bank="${t}">${p.src ? "Swap from photo bank" : "Photo bank"}</button>`;
+    return `<p class="section-title">${esc(title)}${required ? "" : " · optional"}</p>
+      <div class="photo-actions">${bankBtn}<button class="btn small" type="button" data-upload="${t}">Upload</button><input type="file" accept="image/*" hidden data-file="${t}" /></div>
+      ${p.src ? `<div class="photo-row"><img src="${p.src}" alt=""><span>${esc(photoLabel(p.meta) || p.name || "Your photo")}</span><button class="btn small ghost" type="button" data-photo-remove="${t}">Remove</button></div>
+      <div class="crop"><span>Zoom</span><input type="range" min="100" max="300" step="5" value="${cr.zoom}" data-crop="zoom" data-target="${t}">
+        <span>Left / right</span><input type="range" min="0" max="100" value="${cr.x}" data-crop="x" data-target="${t}">
+        <span>Up / down</span><input type="range" min="0" max="100" value="${cr.y}" data-crop="y" data-target="${t}"></div>`
+      : `<div class="photo-drop-zone" data-drop="${t}">or drag a photo here</div>`}`;
+  }
   function buildPhotoBox(show, required) {
     const box = $("#photoBox");
     if (!show) { box.innerHTML = ""; return; }
-    const ph = isDeck() ? S.deck.slides[S.slide].photo : S.photo;
-    const cr = (isDeck() ? S.deck.slides[S.slide].crop : S.crop) || { zoom: 100, x: 50, y: 50 };
-    box.innerHTML = `<p class="section-title">Photo${required ? "" : " · optional"}</p>
-      <button class="photo-drop" type="button" id="photoDrop"><span class="ic">+</span><span><b>${ph ? "Replace photo" : "Upload a photo"}</b><small>Drag, paste or click. Real TGC photos: bright, clean, sharp.</small></span></button>
-      <input type="file" id="photoInput" accept="image/*" hidden />
-      ${ph ? `<div class="photo-row"><img src="${ph}" alt=""><span>${esc(isDeck() ? "Slide photo" : S.photoName || "Your photo")}</span><button class="btn small ghost" type="button" id="photoRemove">Remove</button></div>
-      <div class="crop"><span>Zoom</span><input type="range" min="100" max="300" step="5" value="${cr.zoom}" data-crop="zoom">
-        <span>Left / right</span><input type="range" min="0" max="100" value="${cr.x}" data-crop="x">
-        <span>Up / down</span><input type="range" min="0" max="100" value="${cr.y}" data-crop="y"></div>` : ""}`;
-    const drop = $("#photoDrop"), inp = $("#photoInput");
-    drop.onclick = () => inp.click();
-    inp.onchange = () => inp.files[0] && setPhoto(inp.files[0]);
-    drop.ondragover = e => { e.preventDefault(); drop.classList.add("drag"); };
-    drop.ondragleave = () => drop.classList.remove("drag");
-    drop.ondrop = e => { e.preventDefault(); drop.classList.remove("drag"); const f = e.dataTransfer.files[0]; if (f) setPhoto(f); };
-    const rm = $("#photoRemove");
-    if (rm) rm.onclick = () => { if (isDeck()) S.deck.slides[S.slide].photo = null; else { S.photo = null; S.photoName = ""; } buildFields(); renderNow(); renderLayoutThumbs(); save(); };
+    box.innerHTML = photoBoxHTML(isDeck() ? "slide" : "piece", isDeck() ? "Slide photo" : "Photo", required);
   }
-  async function setPhoto(file) {
+  async function setPhoto(file, target) {
+    const t = target || (isDeck() ? "slide" : "piece");
     try {
-      if (isDeck()) { const s = S.deck.slides[S.slide]; s.photo = await readPhoto(file, 2400); s.crop = { zoom: 100, x: 50, y: 50 }; }
-      else { S.photo = await readPhoto(file, 3600); S.photoName = file.name; S.crop = { zoom: 100, x: 50, y: 50 }; }
-      buildFields(); renderNow(); renderLayoutThumbs(); toast("Photo added. Adjust the crop with the sliders.");
+      setPhotoData(t, await readPhoto(file, t === "piece" ? 3600 : 2400), { source: "upload", label: file.name });
+      buildFields(); renderNow(); renderLayoutThumbs(); save(); toast("Photo added. Adjust the crop with the sliders.");
     } catch (e) { toast(e.message); }
+  }
+  /* Photo controls (delegated: these are rebuilt often). */
+  panel_photo_events: {
+    const P = document.querySelector(".panel");
+    P.addEventListener("click", e => {
+      const up = e.target.closest("[data-upload]"); if (up) { const inp = P.querySelector(`[data-file="${up.dataset.upload}"]`); if (inp) inp.click(); return; }
+      const bk = e.target.closest("[data-bank]"); if (bk) { openBank(bk.dataset.bank); return; }
+      const rm = e.target.closest("[data-photo-remove]");
+      if (rm) { setPhotoData(rm.dataset.photoRemove, null, null); buildFields(); renderNow(); renderLayoutThumbs(); save(); }
+    });
+    P.addEventListener("change", e => { const f = e.target.closest("[data-file]"); if (f && f.files[0]) setPhoto(f.files[0], f.dataset.file); });
+    P.addEventListener("dragover", e => { const z = e.target.closest("[data-drop],.photo-actions"); if (z) { e.preventDefault(); z.classList.add("drag"); } });
+    P.addEventListener("dragleave", e => { const z = e.target.closest("[data-drop],.photo-actions"); if (z) z.classList.remove("drag"); });
+    P.addEventListener("drop", e => {
+      const z = e.target.closest("[data-drop],.photo-actions"); if (!z) return;
+      e.preventDefault(); z.classList.remove("drag");
+      const f = e.dataTransfer.files[0], t = z.dataset.drop || (z.querySelector("[data-upload]") || {}).dataset?.upload;
+      if (f) setPhoto(f, t);
+    });
   }
   function buildDeckFields() {
     const s = S.deck.slides[S.slide];
@@ -414,6 +441,7 @@
     $("#fields").innerHTML = `
       <div class="field"><label class="field-label" for="deckTitle"><span>Deck title</span><span class="count">In every footer</span></label>
         <input type="text" id="deckTitle" maxlength="60" value="${esc(S.deck.title)}" /></div>
+      <div class="cover-box">${photoBoxHTML("cover", "Cover photo", false)}<p class="hint">Shows softly behind the title, section, quote and closing slides.</p></div>
       <p class="section-title">Slide ${S.slide + 1} of ${S.deck.slides.length}</p>
       <div class="slide-tools">
         <button class="btn small" type="button" data-slide="up" ${S.slide === 0 ? "disabled" : ""}>Move up</button>
@@ -440,7 +468,9 @@
       if (cnt && def) { const n = def.list ? el.value.split("\n").filter(x => x.trim()).length : el.value.length; cnt.textContent = `${n}/${def.max}`; cnt.classList.toggle("over", n > def.max); }
       scheduleRender();
     } else if (el.dataset.crop) {
-      const tgt = isDeck() ? (S.deck.slides[S.slide].crop = S.deck.slides[S.slide].crop || { zoom: 100, x: 50, y: 50 }) : S.crop;
+      const t = el.dataset.target || (isDeck() ? "slide" : "piece");
+      const tgt = t === "cover" ? (S.deck.photoCrop = S.deck.photoCrop || { zoom: 100, x: 50, y: 50 })
+        : t === "slide" ? (S.deck.slides[S.slide].crop = S.deck.slides[S.slide].crop || { zoom: 100, x: 50, y: 50 }) : S.crop;
       tgt[el.dataset.crop] = +el.value; scheduleRender(30);
     } else if (el.id === "deckTitle") { S.deck.title = el.value; scheduleRender(); }
     else if (el.id === "slideNotes") { S.deck.slides[S.slide].notes = el.value; save(); }
@@ -620,7 +650,7 @@
   $("#checkPill").addEventListener("click", e => { e.stopPropagation(); togglePop($("#checkPill"), $("#checkPop")); });
   $("#dlBtn").addEventListener("click", e => { e.stopPropagation(); togglePop($("#dlBtn"), $("#dlMenu")); });
   document.addEventListener("click", e => { if (!e.target.closest(".pop-wrap")) $$(".popover").forEach(p => p.hidden = true); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") { $$(".popover").forEach(p => p.hidden = true); closeModal(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { $$(".popover").forEach(p => p.hidden = true); closeModal(); if (!$("#bankModal").hidden) closeBank(); } });
 
   /* ============================================================ EXPORTS */
   const EXP = { png: ["PNG image", "Best for social and screens"], pdf: ["PDF", "Print-ready or easy to share"], pptx: ["PowerPoint", "Fully editable .pptx"] };
@@ -718,7 +748,8 @@
   function currentForClaude() {
     if (isDeck()) return { title: S.deck.title, theme: S.deck.theme, slides: S.deck.slides.map(s => { const o = Object.assign({}, s); delete o.photo; delete o._photoKey; delete o.crop; return o; }) };
     const fields = {}; TP[S.template].fields.forEach(k => { if (S.fields[k]) fields[k] = S.fields[k]; });
-    return { format: S.format, contentType: S.contentType, template: S.template, theme: S.theme, fields, caption: S.caption, hashtags: (S.hashtags || "").split(/\s+/).filter(Boolean), hasPhoto: !!S.photo };
+    return { format: S.format, contentType: S.contentType, template: S.template, theme: S.theme, fields, caption: S.caption, hashtags: (S.hashtags || "").split(/\s+/).filter(Boolean), hasPhoto: !!S.photo,
+             photo: S.photoMeta ? { subject: S.photoMeta.subject || "", community: S.photoMeta.community || "", from: S.photoMeta.source } : null };
   }
   function applyResult(r) {
     if (r.kind === "deck") {
@@ -794,19 +825,34 @@
     if (fresh) homeBusy(true); else busy(true, "Claude is updating your design…");
     try {
       const force = fresh && o.format ? (o.format === "presentation" ? "create_presentation" : "create_marketing_piece") : undefined;
+      await Promise.race([photosReady, new Promise(r => setTimeout(r, 5000))]);   // so Claude knows the communities
       const r = await TGC.AI.call(AIS.messages, { signal: AIS.abort.signal, forceTool: force });
       const hasPhoto = fresh ? !!o.photo : !!S.photo;
       const res = TGC.AI.toStudio(r.tool, r.input, { hasPhoto, format: o.format && o.format !== "presentation" ? o.format : undefined });
       if (fresh) {
         const keepMsgs = AIS.messages;
         resetChat(); AIS.messages = keepMsgs; newProject();
-        if (o.photo) { S.photo = o.photo.data; S.photoName = o.photo.name; } else { S.photo = null; S.photoName = ""; }
+        if (o.photo) { S.photo = o.photo.data; S.photoName = o.photo.name; S.photoMeta = { source: "upload", label: o.photo.name }; }
+        else { S.photo = null; S.photoName = ""; S.photoMeta = null; }
         S.crop = { zoom: 100, x: 50, y: 50 }; S.housingManual = false; S.caption = ""; S.slide = 0;
         if (res.kind === "deck") S.deck = { title: "", theme: "slate", slides: [] };
       }
       AIS.last = r;
-      const tip = res.kind === "piece" && res.needsPhoto && !S.photo ? `Add your photo in the Content tab.${res.photoDirection ? " Ideal shot: " + res.photoDirection : ""}` : "";
       applyResult(res);
+      // Photography: pull a matching photo from the bank unless the person supplied their own.
+      let photoNote = "";
+      const curMeta = isDeck() ? S.deck.photoMeta : S.photoMeta, curPhoto = isDeck() ? S.deck.photo : S.photo;
+      const ownPhoto = !!curPhoto && (!curMeta || curMeta.source === "upload");
+      const asksPhoto = /\b(photo|picture|image|shot|background|pic)s?\b/i.test(userText);
+      const changed = curMeta && ((res.photoSubject && res.photoSubject !== curMeta.group) || (res.communityId || "") !== (curMeta.communityId || ""));
+      if (TGC.PHOTOS.ready() && (fresh ? !o.photo : ((!ownPhoto || asksPhoto) && (!curPhoto || asksPhoto || changed)))) {
+        if (fresh) $("#promptGo").querySelector("span").textContent = "Adding a photo…"; else $("#busyText").textContent = "Finding a photo…";
+        try {
+          const label = await autoPhoto(res, { another: !fresh && asksPhoto && !changed });
+          if (label) { photoNote = `I added ${/^[aeiou]/i.test(label) ? "an" : "a"} ${label}. Swap it anytime under Content > Photo bank.`; buildFields(); renderNow(); }
+        } catch (pe) { photoNote = "I couldn't load a photo from the photo bank: " + pe.message; }
+      }
+      const tip = photoNote || (res.kind === "piece" && res.needsPhoto && !S.photo ? `Add your photo in the Content tab.${res.photoDirection ? " Ideal shot: " + res.photoDirection : ""}` : "");
       if (fresh) { say("me", display); clearComposer(); }
       say("ai", res.notes || "Here's a first version. Edit anything in the Content tab, or ask me for changes.", { tip });
       if (fresh) { S.tab = "claude"; go("edit"); }
@@ -843,12 +889,129 @@
       applyResult(res);
       if (pasteDisplay) say("me", pasteDisplay);
       say("ai", res.notes || "Built from your Claude.ai reply.");
+      if (!pastePhoto && TGC.PHOTOS.ready()) autoPhoto(res).then(label => { if (label) { buildFields(); renderNow(); say("ai", `I added ${/^[aeiou]/i.test(label) ? "an" : "a"} ${label}. Swap it anytime under Content > Photo bank.`); } }).catch(() => {});
     } catch (e) { $("#pasteErr").textContent = e.message; }
   });
   $("#claudePill").addEventListener("click", () => {
     if (TGC.AI.connected()) toast("Claude is connected. Describe what you need on the Create page or in the editor.");
     else toast("Claude runs through Claude.ai (copy and paste) until the Worker is set up. See the README.");
   });
+
+  /* ========================================================= PHOTO BANK */
+  let photosReady = Promise.resolve();
+  const BANK = { target: "piece", source: "", group: "", query: "", folder: "", urls: [], seq: 0 };
+  const GROUPS = [["", "All"], ["exterior", "Exterior"], ["pool", "Pool"], ["amenities", "Amenities"], ["interiors", "Interiors"], ["lifestyle", "Lifestyle"], ["other", "More"]];
+  function guessCommunity() {
+    const m = photoOf(BANK.target).meta || S.photoMeta || (S.deck && S.deck.photoMeta);
+    if (m && m.communityId) return m.communityId;
+    const text = isDeck() ? JSON.stringify(S.deck) : Object.values(S.fields || {}).join(" ");
+    const hit = TGC.PHOTOS.state.communities.find(c => new RegExp("\\b" + c.name.replace(/[^\w\s]/g, "").replace(/^the\s+/i, "").trim() + "\\b", "i").test(text));
+    return hit ? hit.id : "";
+  }
+  async function openBank(target) {
+    BANK.target = target || (isDeck() ? "slide" : "piece");
+    $("#bankModal").hidden = false;
+    const st = TGC.PHOTOS.state;
+    if (st.status === "unknown") { $("#bankGrid").innerHTML = `<div class="bank-empty"><div class="ring"></div>Connecting to the photo bank…</div>`; await photosReady; }
+    if (!TGC.PHOTOS.ready()) {
+      $("#bankSource").innerHTML = ""; $("#bankSource").disabled = true; $("#bankChips").innerHTML = ""; $("#bankSearch").hidden = true; $("#bankCrumbs").hidden = true;
+      $("#bankGrid").innerHTML = `<div class="bank-empty"><b>The photo bank isn't connected yet.</b>${esc(st.message || "")}<br>You can still upload a photo from your computer.</div>`;
+      return;
+    }
+    $("#bankSource").disabled = false;
+    $("#bankSource").innerHTML = `<option value="corporate">Corporate photography</option><optgroup label="Communities">` +
+      st.communities.map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.area ? " · " + esc(c.area) : ""}</option>`).join("") + `</optgroup>`;
+    BANK.source = guessCommunity() || BANK.source || "corporate";
+    $("#bankSource").value = BANK.source;
+    BANK.group = ""; BANK.query = ""; BANK.folder = ""; $("#bankSearch").value = "";
+    loadBank();
+  }
+  function closeBank() { $("#bankModal").hidden = true; BANK.urls.forEach(u => URL.revokeObjectURL(u)); BANK.urls = []; }
+  async function loadBank() {
+    const seq = ++BANK.seq, grid = $("#bankGrid"), corp = BANK.source === "corporate";
+    $("#bankSearch").hidden = !corp; $("#bankCrumbs").hidden = !corp; $("#bankChips").hidden = corp;
+    grid.innerHTML = `<div class="bank-empty"><div class="ring"></div>Loading photos…</div>`;
+    try {
+      let photos = [], folders = [];
+      if (corp) {
+        const d = await TGC.PHOTOS.corporate(BANK.query ? { q: BANK.query } : { folder: BANK.folder });
+        photos = d.photos || []; folders = d.folders || [];
+        const crumbs = BANK.query ? [] : (d.crumbs || []);
+        $("#bankCrumbs").innerHTML = BANK.query ? `Results for <b>${esc(BANK.query)}</b> · <button type="button" data-folder="">Browse folders</button>`
+          : `<button type="button" data-folder="">Photography</button>` + crumbs.map((c, i) => ` <span>/</span> ${i === crumbs.length - 1 ? `<b>${esc(c)}</b>` : esc(c)}`).join("");
+      } else {
+        const all = await TGC.PHOTOS.community(BANK.source);
+        const counts = {}; all.forEach(p => counts[p.group] = (counts[p.group] || 0) + 1);
+        $("#bankChips").innerHTML = GROUPS.filter(([k]) => !k || counts[k]).map(([k, l]) => `<button type="button" data-group="${k}" aria-pressed="${k === BANK.group}">${l}${k ? ` <i>${counts[k]}</i>` : ` <i>${all.length}</i>`}</button>`).join("");
+        photos = BANK.group ? all.filter(p => p.group === BANK.group) : all;
+      }
+      if (seq !== BANK.seq) return;
+      if (!photos.length && !folders.length) { grid.innerHTML = `<div class="bank-empty"><b>No photos here yet.</b>${corp ? "Try another search or folder." : "This community's Photography folder doesn't have web-quality or lifestyle photos yet."}</div>`; return; }
+      grid.innerHTML = folders.map(f => `<button type="button" class="bank-folder" data-folder="${esc(f.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4l2 2h9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><b>${esc(f.name)}</b></button>`).join("")
+        + photos.map(p => `<button type="button" class="bank-photo" data-photo="${esc(p.id)}" data-subject="${esc(p.subject || "")}" data-group="${esc(p.group)}" title="${esc(p.subject || p.name)}"><span class="img"></span><small>${esc(p.subject || p.name.replace(/\.[^.]+$/, ""))}</small></button>`).join("");
+      const tiles = Array.from(grid.querySelectorAll("[data-photo]"));
+      let i = 0;
+      const worker = async () => { while (i < tiles.length && seq === BANK.seq) { const t = tiles[i++];
+        try { const u = await TGC.PHOTOS.thumbURL(t.dataset.photo); BANK.urls.push(u); if (seq === BANK.seq) t.querySelector(".img").style.backgroundImage = `url("${u}")`; } catch (e) { t.classList.add("broken"); } } };
+      await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+    } catch (e) { if (seq === BANK.seq) grid.innerHTML = `<div class="bank-empty"><b>Couldn't load photos.</b>${esc(e.message)}</div>`; }
+  }
+  $("#bankSource").addEventListener("change", e => { BANK.source = e.target.value; BANK.group = ""; BANK.folder = ""; BANK.query = ""; $("#bankSearch").value = ""; loadBank(); });
+  $("#bankSearch").addEventListener("input", debounce(e => { BANK.query = e.target.value.trim(); loadBank(); }, 400));
+  $("#bankModal").addEventListener("click", async e => {
+    if (e.target.id === "bankModal" || e.target.closest("[data-close]")) return closeBank();
+    const g = e.target.closest("[data-group]"); if (g && g.closest("#bankChips")) { BANK.group = g.dataset.group; return loadBank(); }
+    const f = e.target.closest("[data-folder]"); if (f) { BANK.folder = f.dataset.folder; BANK.query = ""; $("#bankSearch").value = ""; return loadBank(); }
+    const ph = e.target.closest("[data-photo]"); if (!ph || ph.classList.contains("loading")) return;
+    ph.classList.add("loading");
+    try {
+      const data = await TGC.PHOTOS.dataURL(ph.dataset.photo);
+      const c = TGC.PHOTOS.state.communities.find(x => x.id === BANK.source);
+      const meta = { source: "bank", id: ph.dataset.photo, subject: ph.dataset.subject, group: ph.dataset.group, community: c ? c.name : "Corporate", communityId: c ? c.id : "" };
+      meta.label = [meta.subject, meta.community].filter(Boolean).join(" · ");
+      setPhotoData(BANK.target, data, meta);
+      closeBank(); buildFields(); renderNow(); renderLayoutThumbs(); save();
+      toast(`Photo added: ${meta.label}`);
+    } catch (err) { ph.classList.remove("loading"); toast(err.message); }
+  });
+
+  /* After Claude answers: pull a matching photo from the bank. Returns a label or "". */
+  const DEFAULT_KEYWORDS = { team: "team", event: "event", lifestyle: "team", exterior: "", pool: "", amenities: "", interiors: "" };
+  async function autoPhoto(res, o) {
+    o = o || {};
+    if (!TGC.PHOTOS.ready() || !res) return "";
+    const deck = res.kind === "deck";
+    const needs = !deck && TP[res.template] && TP[res.template].photo === "required";
+    let subject = res.photoSubject || (needs ? "exterior" : "");
+    if (subject === "none" && !needs) return "";
+    if (subject === "none") subject = "exterior";
+    if (!subject && !res.communityId && !res.photoKeywords) return "";
+    const current = deck ? S.deck.photoMeta : S.photoMeta;
+    let list = [];
+    if (res.communityId) list = await TGC.PHOTOS.community(res.communityId);
+    else {
+      const q = res.photoKeywords || DEFAULT_KEYWORDS[subject] || "";
+      if (!q) return "";
+      list = (await TGC.PHOTOS.corporate({ q })).photos || [];
+    }
+    const skip = o.another && current && current.id ? [current.id] : [];
+    const choice = TGC.PHOTOS.pick(list, res.communityId ? subject : "", deck ? "presentation" : res.format, skip);
+    if (!choice) return "";
+    const meta = { source: "bank", id: choice.id, subject: choice.subject, group: choice.group, community: res.community || "Corporate", communityId: res.communityId || "" };
+    meta.label = [meta.subject, meta.community].filter(Boolean).join(" · ");
+    const data = await TGC.PHOTOS.dataURL(choice.id);
+    if (deck) {
+      S.deck.photo = data; S.deck.photoCrop = { zoom: 100, x: 50, y: 50 }; S.deck.photoMeta = meta;
+      const used = [choice.id];
+      for (const sl of S.deck.slides.filter(x => x.layout === "image" && !x.photo).slice(0, 3)) {
+        const next = TGC.PHOTOS.pick(list, "", "presentation", used); if (!next) break;
+        used.push(next.id);
+        sl.photo = await TGC.PHOTOS.dataURL(next.id); sl.crop = { zoom: 100, x: 50, y: 50 };
+        sl.photoMeta = { source: "bank", id: next.id, subject: next.subject, community: meta.community, communityId: meta.communityId };
+      }
+    } else { S.photo = data; S.crop = { zoom: 100, x: 50, y: 50 }; S.photoMeta = meta; S.photoName = meta.label; }
+    return (meta.subject ? meta.subject.toLowerCase() + " photo" : "photo") + (res.community ? " from " + res.community : " from corporate photography");
+  }
 
   /* ============================================================ MY WORK
      Every piece is saved automatically in this browser (IndexedDB), photos
@@ -882,11 +1045,12 @@
     const deck = isDeck();
     return { format: S.format, contentType: S.contentType, template: S.template, theme: S.theme,
       fields: Object.assign({}, S.fields), touched: Object.assign({}, S.touched),
-      photo: deck ? null : S.photo, photoName: deck ? "" : S.photoName, crop: Object.assign({}, S.crop),
+      photo: deck ? null : S.photo, photoName: deck ? "" : S.photoName, photoMeta: deck ? null : S.photoMeta, crop: Object.assign({}, S.crop),
       housingManual: S.housingManual, showWebsite: S.showWebsite, caption: S.caption, hashtags: S.hashtags,
       deck: deck ? JSON.parse(JSON.stringify(S.deck, (k, v) => k === "_photoKey" ? undefined : v)) : null, slide: deck ? S.slide : 0 };
   }
   function loadSnapshot(d) {
+    S.photoMeta = d.photoMeta || null;
     ["format", "contentType", "template", "theme", "photo", "photoName", "housingManual", "showWebsite", "caption", "hashtags", "slide"]
       .forEach(k => { if (d[k] !== undefined) S[k] = d[k]; });
     S.fields = Object.assign({}, d.fields || {}); S.touched = Object.assign({}, d.touched || {});
@@ -1104,6 +1268,7 @@
     $("#claudePill").classList.toggle("on", TGC.AI.connected());
     $("#claudePill").querySelector("span").textContent = TGC.AI.connected() ? "Claude connected" : "Claude via Claude.ai";
     const t0 = Date.now();
+    photosReady = TGC.PHOTOS.init().then(st => { if (S.route === "edit" && S.tab === "content") buildFields(); return st; });
     await TGC.R.preload();
     if (DB.ok) {
       try {

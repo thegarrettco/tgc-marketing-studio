@@ -224,14 +224,14 @@ TGC.FIELDS = {
    TEMPLATES (LAYOUTS) — the locked designs. Each declares its fields.
 ---------------------------------------------------------------------------- */
 TGC.TEMPLATES = {
-  "statement": { name: "Statement",   desc: "Type-led. A bold headline with room to breathe.",       fields: ["eyebrow", "headline", "body", "cta", "details"], photo: "none" },
+  "statement": { name: "Statement",   desc: "Type-led. A bold headline with room to breathe.",       fields: ["eyebrow", "headline", "body", "cta", "details"], photo: "optional" },
   "photo":     { name: "Full Photo",  desc: "Your photo, edge to edge, with the headline over it.",  fields: ["eyebrow", "headline", "body", "cta", "details"], photo: "required" },
   "framed":    { name: "Framed Photo",desc: "Photo set in a clean frame, words beneath.",            fields: ["eyebrow", "headline", "body", "cta", "details"], photo: "required" },
-  "stat":      { name: "Big Number",  desc: "One proud number, front and center.",                   fields: ["eyebrow", "statValue", "statLabel", "body", "details"], photo: "none" },
+  "stat":      { name: "Big Number",  desc: "One proud number, front and center.",                   fields: ["eyebrow", "statValue", "statLabel", "body", "details"], photo: "optional" },
   "spotlight": { name: "Spotlight",   desc: "A person: portrait, name, title, and a quote.",         fields: ["eyebrow", "name", "role", "quote"], photo: "required" },
-  "event":     { name: "Event",       desc: "Date-led invitation with time and place.",              fields: ["eyebrow", "date", "headline", "time", "location", "cta", "details"], photo: "none" },
-  "points":    { name: "Key Points",  desc: "Headline with up to four numbered points.",             fields: ["eyebrow", "headline", "bullets", "cta"], photo: "none" },
-  "quote":     { name: "Quote",       desc: "A quote or core value, set large.",                     fields: ["eyebrow", "quote", "name", "role"], photo: "none" }
+  "event":     { name: "Event",       desc: "Date-led invitation with time and place.",              fields: ["eyebrow", "date", "headline", "time", "location", "cta", "details"], photo: "optional" },
+  "points":    { name: "Key Points",  desc: "Headline with up to four numbered points.",             fields: ["eyebrow", "headline", "bullets", "cta"], photo: "optional" },
+  "quote":     { name: "Quote",       desc: "A quote or core value, set large.",                     fields: ["eyebrow", "quote", "name", "role"], photo: "optional" }
 };
 /* Older saved work used these layout names. */
 TGC.TEMPLATE_ALIASES = { headline: "statement", "photo-split": "framed", list: "points" };

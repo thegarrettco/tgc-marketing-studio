@@ -39,10 +39,21 @@
     if (!text) return [];
     return [rule(x, y + 13, 56, color, 3), txt(key, text, "eyebrow", 24, color, x + 78, y, w - 78, 34, { caps: true, lines: 1, fixed: true })];
   }
+  /* Dark slides: brand gradient, with the deck's cover photo under a tint if it has one. */
+  function darkBg(ctx, sp, th) {
+    R.paintBackground(ctx, W, H, th);
+    const ph = sp && sp.photos && sp.photos.__cover;
+    if (!ph) return;
+    R.cover(ctx, ph, 0, 0, W, H, sp.coverCrop);
+    const [a, b] = (Array.isArray(th.bg) ? th.bg : [th.bg, th.bg]).map(R.hexToRgb);
+    const g = ctx.createLinearGradient(0, 0, W * 0.5, H);
+    g.addColorStop(0, `rgba(${a},0.80)`); g.addColorStop(0.6, `rgba(${b},0.88)`); g.addColorStop(1, `rgba(${b},0.95)`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
   function darkFrame(deck, th, index, opts) {
     opts = opts || {};
     return [
-      shape(ctx => { R.paintBackground(ctx, W, H, th); ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillRect(M, H - 150, W - M * 2, 2); }),
+      shape((ctx, sp) => { darkBg(ctx, sp, th); ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillRect(M, H - 150, W - M * 2, 2); }),
       opts.noLogo ? null : logoOp("Reverse", "horizontal", M, H - 116, 46),
       txt("footerR", opts.right != null ? opts.right : B.websiteDisplay, "eyebrow", 18, dt(deck).muted, W - M - 700, H - 104, 700, 28, { caps: true, lines: 1, align: "right", fixed: true })
     ].filter(Boolean);
@@ -144,7 +155,7 @@
   L.closing = (s, deck, i) => {
     const th = dt(deck).dark;
     const ops = [
-      shape(ctx => { R.paintBackground(ctx, W, H, th); ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillRect(M, 800, W - M * 2, 2); }),
+      shape((ctx, sp) => { darkBg(ctx, sp, th); ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillRect(M, 800, W - M * 2, 2); }),
       logoOp("Reverse", "horizontal", M, 120, 60),
       txt("title", s.title || "Thank You", "headline", 150, "#FFFFFF", M, 360, 1500, 170, { caps: true, lines: 1, min: 80 }),
       txt("subtitle", s.subtitle, "body", 40, dt(deck).body, M, 545, 1400, 110, { lines: 2, min: 26 }),
@@ -222,7 +233,7 @@
     const ops = build(slide, deck, index);
     const report = { overflow: [] };
     for (const op of ops) {
-      if (op.t === "shape") op.draw(ctx, { photos });
+      if (op.t === "shape") op.draw(ctx, { photos, coverCrop: deck.photoCrop });
       else if (op.t === "image" && !opts.shapesOnly) { const im = R.assets[op.key]; if (im) ctx.drawImage(im, op.x, op.y, op.w, op.h); }
       else if (op.t === "text" && !opts.shapesOnly) { drawText(ctx, op); if (op._overflow) report.overflow.push(op.key); }
       else if (op.t === "text" && opts.shapesOnly) { fitOp(ctx, op); }
@@ -233,6 +244,7 @@
   async function loadPhotos(deck) {
     const out = {};
     for (const s of deck.slides || []) if (s.photo) { s._photoKey = s.photo.slice(-40); out[s._photoKey] = await R.loadImage(s.photo); }
+    if (deck.photo) out.__cover = await R.loadImage(deck.photo);
     return out;
   }
 
