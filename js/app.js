@@ -751,11 +751,29 @@
   }
   $("#busyStop").addEventListener("click", () => AIS.abort && AIS.abort.abort());
 
-  /* Turns network failures into something a person can act on. */
-  function friendlyError(e) {
+  /* When a request fails at the network level, test the connection to say why. */
+  const isNetErr = e => e instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(e.message || "");
+  async function diagnose() {
+    const base = TGC.AI.workerBase();
+    if (!/^https?:\/\/[^\s/]+$/.test(base))
+      return `The Worker address in js/config.js ("${base}") doesn't look right. It should look like https://name.account.workers.dev, with nothing after it.`;
+    try {
+      const r = await fetch(base + "/health", { cache: "no-store" });
+      const j = await r.json().catch(() => ({}));
+      if (j.apiKeySet === false) return "The Worker is missing its ANTHROPIC_API_KEY secret. Add it in Cloudflare under Settings > Variables and Secrets, then Deploy.";
+      return `The Worker at ${base} is reachable and allows this site, but the request to Claude was cut off before an answer came back. Paste the latest worker.js into the Worker in Cloudflare and Deploy. If it keeps happening, a company firewall or VPN may be ending longer requests; try once off the VPN to check.`;
+    } catch (e) {
+      try {
+        await fetch(base + "/health", { mode: "no-cors", cache: "no-store" });
+        return `The Worker at ${base} answers, but it isn't giving this site (${location.origin}) permission to read its replies. Paste the latest worker.js into the Worker in Cloudflare, click Deploy, and confirm ALLOWED_ORIGINS is ${location.origin}.`;
+      } catch (e2) {
+        return `This browser can't reach ${base} at all. Open ${base}/health in a new tab: if it doesn't load, check the address in js/config.js. If it loads on your phone (off Wi-Fi) but not here, the company network is blocking workers.dev. Ask IT to allow ${base.replace(/^https:\/\//, "")}, or give the Worker a custom domain.`;
+      }
+    }
+  }
+  async function friendlyError(e) {
     if (e.name === "AbortError") return "Stopped.";
-    if (e instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(e.message || ""))
-      return `The Studio couldn't reach its Claude connection. In Cloudflare, open the Worker's Settings > Variables and make sure ALLOWED_ORIGINS includes ${location.origin} exactly (no page path, no trailing slash), then click Deploy.`;
+    if (isNetErr(e)) return diagnose();
     return e.message || "Something went wrong. Try again.";
   }
   /* Fresh requests (from the start page) leave the current piece alone until
@@ -802,8 +820,9 @@
       if (fresh) { S.tab = "claude"; go("edit"); }
     } catch (e) {
       AIS.messages = prev;
-      if (fresh) { if (e.name !== "AbortError") homeError(friendlyError(e)); }
-      else say("ai", friendlyError(e), { err: true });
+      const msg = await friendlyError(e);
+      if (fresh) { if (e.name !== "AbortError") homeError(msg); }
+      else say("ai", msg, { err: true });
     }
     if (fresh) homeBusy(false); else busy(false);
   }

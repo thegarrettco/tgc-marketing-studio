@@ -218,6 +218,12 @@ When the user asks for changes, call the tool again with the complete updated pi
   }
 
   /* --------------------------------------------------------------- calls */
+  /* Worker address, tidied: adds https:// if it was left off, drops trailing slashes and paths. */
+  function workerBase() {
+    let u = String(CFG.workerUrl || "").trim();
+    if (u && !/^https?:\/\//i.test(u)) u = "https://" + u;
+    return u.replace(/^(https?:\/\/[^/]+).*$/i, "$1");
+  }
   function connected() { return !!(CFG.workerUrl && CFG.workerUrl.trim()); }
   async function call(messages, opts) {
     opts = opts || {};
@@ -226,7 +232,7 @@ When the user asks for changes, call the tool again with the complete updated pi
                    tool_choice: opts.forceTool ? { type: "tool", name: opts.forceTool } : { type: "any" } };
     const headers = { "content-type": "application/json" };
     if (CFG.accessCode) headers["x-studio-access"] = CFG.accessCode;
-    const res = await fetch(CFG.workerUrl.replace(/\/+$/, "") + "/v1/messages", { method: "POST", headers, body: JSON.stringify(body), signal: opts.signal });
+    const res = await fetch(workerBase() + "/v1/messages", { method: "POST", headers, body: JSON.stringify(body), signal: opts.signal });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error((data.error && (data.error.message || data.error)) || `Claude request failed (${res.status}).`);
     const tu = (data.content || []).find(c => c.type === "tool_use");
@@ -266,5 +272,5 @@ ${request}`;
     return { tool, input: obj.input || obj };
   }
 
-  TGC.AI = { systemPrompt, tools, call, connected, toStudio, sanitizePiece, sanitizeDeck, portablePrompt, parsePasted };
+  TGC.AI = { workerBase, systemPrompt, tools, call, connected, toStudio, sanitizePiece, sanitizeDeck, portablePrompt, parsePasted };
 })();
