@@ -87,25 +87,6 @@ TGC.BRAND = {
     concrete2:      { name: "Concrete (weathered)",         src: "assets/textures/concrete-2.jpg" }
   },
 
-  icons: {
-    "apartments":      { name: "Apartments",        src: "assets/icons/icon-apartments.png",        set: "Business" },
-    "construction":    { name: "Construction",      src: "assets/icons/icon-construction.png",      set: "Business" },
-    "research":        { name: "Research",          src: "assets/icons/icon-research.png",          set: "Business" },
-    "return":          { name: "Return / Investment", src: "assets/icons/icon-return.png",          set: "Business" },
-    "people":          { name: "People / Team",     src: "assets/icons/icon-people.png",            set: "Business" },
-    "document":        { name: "Document / Approved", src: "assets/icons/icon-document.png",        set: "Business" },
-    "checkmark":       { name: "Checkmark",         src: "assets/icons/icon-checkmark.png",         set: "Additional" },
-    "fitness":         { name: "Fitness",           src: "assets/icons/perk-fitness.png",           set: "Perks & Benefits" },
-    "flex-workplace":  { name: "Flexible Workplace", src: "assets/icons/perk-flex-workplace.png",   set: "Perks & Benefits" },
-    "mentorship":      { name: "Mentorship / Ideas", src: "assets/icons/perk-mentorship.png",       set: "Perks & Benefits" },
-    "referral":        { name: "Referral / Network", src: "assets/icons/perk-referral.png",         set: "Perks & Benefits" },
-    "reviews":         { name: "Reviews",           src: "assets/icons/perk-reviews.png",           set: "Perks & Benefits" },
-    "trophy":          { name: "Trophy / Win",      src: "assets/icons/perk-trophy.png",            set: "Perks & Benefits" },
-    "401k":            { name: "401(k) / Pay",      src: "assets/icons/benefit-401k.png",           set: "Perks & Benefits" },
-    "pto":             { name: "PTO / Calendar",    src: "assets/icons/benefit-pto.png",            set: "Perks & Benefits" },
-    "education":       { name: "GarrettEDU",        src: "assets/icons/benefit-education.png",      set: "Perks & Benefits" },
-    "save-the-date":   { name: "Save the Date",     src: "assets/icons/benefit-save-the-date.png",  set: "Perks & Benefits" }
-  },
 
   /* ---------------------------------------------------------- VOICE & TONE */
   voice: {
@@ -175,19 +156,15 @@ TGC.BRAND = {
    logo: which logo file is placed (color only on white, white everywhere else).
 ---------------------------------------------------------------------------- */
 TGC.THEMES = {
-  blueprint: { name: "Blueprint Blue", bg: "#0070B9", texture: "blueprint", ink: "#FFFFFF", sub: "#FFFFFF", body: "#FFFFFF",
-               eyebrow: "#FDB82B", accent: "#FDB82B", rule: "#FDB82B", shape: "#333E48", shape2: "#6EBCE9", logo: "reverse", housing: "white", dark: true },
-  slate:     { name: "Slate",          bg: "#333E48", texture: "blueprintLines", textureAlpha: 0.10, ink: "#FFFFFF", sub: "#6EBCE9", body: "#E6E7E8",
-               eyebrow: "#FDB82B", accent: "#FDB82B", rule: "#FDB82B", shape: "#0070B9", shape2: "#6EBCE9", logo: "reverse", housing: "white", dark: true },
-  white:     { name: "Clean White",    bg: "#FFFFFF", ink: "#333E48", sub: "#0070B9", body: "#333E48",
-               eyebrow: "#0070B9", accent: "#0070B9", rule: "#FDB82B", shape: "#0070B9", shape2: "#6EBCE9", logo: "color", housing: "black", dark: false },
-  concrete:  { name: "Concrete",       bg: "#E6E7E8", texture: "concrete", ink: "#333E48", sub: "#0070B9", body: "#282828",
-               eyebrow: "#0070B9", accent: "#0070B9", rule: "#FDB82B", shape: "#0070B9", shape2: "#333E48", logo: "color-tab", housing: "black", dark: false },
-  charcoal:  { name: "Charcoal",       bg: "#282828", ink: "#FFFFFF", sub: "#FDB82B", body: "#E6E7E8",
-               eyebrow: "#6EBCE9", accent: "#FDB82B", rule: "#0070B9", shape: "#0070B9", shape2: "#7792A5", logo: "reverse", housing: "white", dark: true },
-  photo:     { name: "Full Photo",     bg: "#333E48", photo: true, ink: "#FFFFFF", sub: "#FFFFFF", body: "#FFFFFF",
-               eyebrow: "#FDB82B", accent: "#FDB82B", rule: "#FDB82B", shape: "#0070B9", shape2: "#6EBCE9", logo: "reverse", housing: "white", dark: true }
+  slate: { name: "Slate", bg: ["#3A4652", "#252E36"], ink: "#FFFFFF", body: "rgba(255,255,255,0.80)", muted: "rgba(255,255,255,0.55)",
+           eyebrow: "#FDB82B", accent: "#FDB82B", hair: "rgba(255,255,255,0.18)", scrim: "#151C22", logo: "reverse", housing: "white", dark: true },
+  blue:  { name: "Garrett Blue", bg: ["#0A7DC9", "#00588F"], ink: "#FFFFFF", body: "rgba(255,255,255,0.86)", muted: "rgba(255,255,255,0.62)",
+           eyebrow: "#FDB82B", accent: "#FDB82B", hair: "rgba(255,255,255,0.24)", scrim: "#002E50", logo: "reverse", housing: "white", dark: true },
+  white: { name: "White", bg: ["#FFFFFF", "#F2F4F6"], ink: "#2B343D", body: "#55606B", muted: "#7792A5",
+           eyebrow: "#0070B9", accent: "#0070B9", hair: "rgba(51,62,72,0.16)", scrim: "#151C22", logo: "color", housing: "black", dark: false }
 };
+/* Older saved work used these theme names. */
+TGC.THEME_ALIASES = { blueprint: "blue", concrete: "white", charcoal: "slate", photo: "slate" };
 
 /* ----------------------------------------------------------------------------
    FORMATS — every size the Studio can produce.
@@ -208,30 +185,18 @@ TGC.FORMATS = {
    most common internal requests). housing:true forces the fair-housing marks.
 ---------------------------------------------------------------------------- */
 TGC.CONTENT_TYPES = {
-  "multifamily":  { name: "Multifamily highlight",        template: "photo-split", theme: "slate",     housing: true,
-                    eyebrows: ["NOW LEASING", "NOW OPEN", "COMING SOON", "COMMUNITY SPOTLIGHT"], icon: "apartments" },
-  "milestone":    { name: "Project milestone",            template: "photo-split", theme: "blueprint", housing: false,
-                    eyebrows: ["GROUNDBREAKING", "TOPPING OUT", "NOW DELIVERING", "PROJECT UPDATE"], icon: "construction" },
-  "award":        { name: "Award announcement",           template: "stat",        theme: "slate",     housing: false,
-                    eyebrows: ["AWARD", "RECOGNIZED", "TOP WORKPLACE"], icon: "trophy" },
-  "spotlight":    { name: "Employee spotlight",           template: "spotlight",   theme: "concrete",  housing: false,
-                    eyebrows: ["TEAM SPOTLIGHT", "CONGRATULATIONS", "WELCOME TO THE TEAM", "PROMOTION"], icon: "people" },
-  "recruiting":   { name: "Employee benefit / recruitment", template: "list",      theme: "blueprint", housing: false,
-                    eyebrows: ["NOW HIRING", "JOIN THE TEAM", "NEW BENEFIT", "WHY GARRETT"], icon: "people" },
-  "whygarrett":   { name: "Why Garrett campaign",         template: "headline",    theme: "charcoal",  housing: false,
-                    eyebrows: ["WHY GARRETT?", "CULTURE = PEOPLE", "ONE TEAM"], icon: "checkmark" },
-  "restaurant":   { name: "Restaurant / retail highlight", template: "photo-split", theme: "charcoal", housing: false,
-                    eyebrows: ["NOW OPEN", "GRAND OPENING", "NEW ON SITE"], icon: "checkmark" },
-  "event":        { name: "Company or community event",   template: "event",       theme: "blueprint", housing: false,
-                    eyebrows: ["SAVE THE DATE", "YOU'RE INVITED", "JOIN US"], icon: "save-the-date" },
-  "resident":     { name: "Resident / leasing promotion", template: "event",       theme: "white",     housing: true,
-                    eyebrows: ["RESIDENT EVENT", "LEASING SPECIAL", "NOW LEASING"], icon: "apartments" },
-  "foundation":   { name: "Giving back / Foundation",     template: "headline",    theme: "white",     housing: false,
-                    eyebrows: ["GIVING BACK", "COMMUNITY IMPACT", "GARRETT FAMILY FOUNDATION"], icon: "people" },
-  "investor":     { name: "Investor / partner update",    template: "stat",        theme: "white",     housing: false,
-                    eyebrows: ["BY THE NUMBERS", "PORTFOLIO UPDATE", "MARKET UPDATE"], icon: "return" },
-  "general":      { name: "General announcement",         template: "headline",    theme: "blueprint", housing: false,
-                    eyebrows: ["ANNOUNCEMENT", "NEWS", "UPDATE"], icon: "checkmark" }
+  "general":     { name: "General announcement",          template: "statement", theme: "slate", housing: false, eyebrows: ["ANNOUNCEMENT", "NEWS", "UPDATE"] },
+  "multifamily": { name: "Community / leasing highlight", template: "photo",     theme: "slate", housing: true,  eyebrows: ["NOW LEASING", "NOW OPEN", "COMING SOON"] },
+  "milestone":   { name: "Project milestone",             template: "photo",     theme: "slate", housing: false, eyebrows: ["GROUNDBREAKING", "TOPPING OUT", "NOW DELIVERING"] },
+  "award":       { name: "Award or recognition",          template: "stat",      theme: "slate", housing: false, eyebrows: ["AWARD", "RECOGNIZED", "TOP WORKPLACE"] },
+  "spotlight":   { name: "Team spotlight",                template: "spotlight", theme: "white", housing: false, eyebrows: ["TEAM SPOTLIGHT", "WELCOME TO THE TEAM", "PROMOTION"] },
+  "recruiting":  { name: "Hiring / benefits",             template: "points",    theme: "blue",  housing: false, eyebrows: ["NOW HIRING", "JOIN THE TEAM", "WHY GARRETT"] },
+  "whygarrett":  { name: "Culture / Why Garrett",         template: "statement", theme: "blue",  housing: false, eyebrows: ["WHY GARRETT", "CULTURE", "ONE TEAM"] },
+  "event":       { name: "Company or community event",    template: "event",     theme: "blue",  housing: false, eyebrows: ["SAVE THE DATE", "YOU'RE INVITED", "JOIN US"] },
+  "resident":    { name: "Resident event / promotion",    template: "event",     theme: "white", housing: true,  eyebrows: ["RESIDENT EVENT", "LEASING SPECIAL"] },
+  "restaurant":  { name: "Restaurant / retail opening",   template: "framed",    theme: "white", housing: false, eyebrows: ["NOW OPEN", "GRAND OPENING"] },
+  "foundation":  { name: "Giving back",                   template: "framed",    theme: "white", housing: false, eyebrows: ["GIVING BACK", "COMMUNITY"] },
+  "investor":    { name: "Investor / partner update",     template: "stat",      theme: "white", housing: false, eyebrows: ["BY THE NUMBERS", "PORTFOLIO UPDATE"] }
 };
 
 /* ----------------------------------------------------------------------------
@@ -239,43 +204,37 @@ TGC.CONTENT_TYPES = {
    and the instructions given to Claude.
 ---------------------------------------------------------------------------- */
 TGC.FIELDS = {
-  eyebrow:    { label: "Eyebrow / label",       max: 28,  hint: "Short label above the headline, e.g. NOW LEASING.", caps: true },
-  headline:   { label: "Headline",              max: 42,  hint: "DIN Condensed, ALL CAPS. Short and bold.", caps: true, required: true },
-  accent:     { label: "Accent word (script)",  max: 20,  hint: "Optional. One word or a short phrase, max 3 words." },
-  subhead:    { label: "Subheadline",           max: 70,  hint: "Helvetica Neue Bold. One line that supports the headline." },
-  body:       { label: "Body copy",             max: 260, hint: "Century Gothic, sentence case. 1 to 3 short sentences.", multiline: true },
-  cta:        { label: "Call to action",        max: 40,  hint: "e.g. APPLY TODAY, LEARN MORE, RSVP BY JUNE 1", caps: true },
-  details:    { label: "Contact / details line", max: 70, hint: "Website, phone, address, or RSVP details." },
-  statValue:  { label: "Big number",            max: 8,   hint: "e.g. 20,000+, #1, 22, 2X" },
-  statLabel:  { label: "Number label",          max: 48,  hint: "What the number means, e.g. APARTMENT HOMES DELIVERED", caps: true },
-  name:       { label: "Name",                  max: 32,  hint: "Person's full name.", caps: true, required: true },
-  role:       { label: "Title / role",          max: 48,  hint: "Job title or honor." },
-  quote:      { label: "Quote",                 max: 180, hint: "Short quote in their words. Keep it real.", multiline: true },
-  date:       { label: "Date",                  max: 28,  hint: "e.g. FRIDAY, JUNE 12", caps: true, required: true },
-  time:       { label: "Time",                  max: 28,  hint: "e.g. 5:30 - 8:00 PM" },
-  location:   { label: "Location",              max: 60,  hint: "Venue or address." },
-  bullets:    { label: "Points (one per line)", max: 4,   itemMax: 46, hint: "Up to 4 short points.", list: true }
+  eyebrow:    { label: "Label",            max: 28,  hint: "Small label at the top, e.g. NOW LEASING.", caps: true },
+  headline:   { label: "Headline",         max: 40,  hint: "2 to 6 words land best.", caps: true, required: true },
+  body:       { label: "Supporting line",  max: 140, hint: "One short sentence.", multiline: true },
+  cta:        { label: "Call to action",   max: 32,  hint: "2 to 4 words, e.g. Apply today.", caps: true },
+  details:    { label: "Details",          max: 60,  hint: "Website, phone, or address." },
+  statValue:  { label: "Number",           max: 8,   hint: "e.g. 20,000+, #1, 22", required: true },
+  statLabel:  { label: "What it means",    max: 44,  hint: "e.g. Apartment homes delivered", caps: true, required: true },
+  name:       { label: "Name",             max: 30,  hint: "Full name.", caps: true, required: true },
+  role:       { label: "Title",            max: 46,  hint: "Job title and office." },
+  quote:      { label: "Quote",            max: 160, hint: "Short and real, in their words.", multiline: true },
+  date:       { label: "Date",             max: 26,  hint: "e.g. Friday, June 12", caps: true, required: true },
+  time:       { label: "Time",             max: 24,  hint: "e.g. 5:30 - 8:00 PM" },
+  location:   { label: "Place",            max: 40,  hint: "Venue or address." },
+  bullets:    { label: "Points",           max: 4,   itemMax: 42, hint: "One per line, up to 4.", list: true }
 };
 
 /* ----------------------------------------------------------------------------
    TEMPLATES (LAYOUTS) — the locked designs. Each declares its fields.
 ---------------------------------------------------------------------------- */
 TGC.TEMPLATES = {
-  "headline":    { name: "Bold Statement", desc: "Big DIN headline, script accent, blue swoosh.",
-                   fields: ["eyebrow", "headline", "accent", "subhead", "body", "cta", "details"], photo: "optional", formats: "all" },
-  "photo-split": { name: "Photo Feature",  desc: "Your photo with a branded diagonal text panel.",
-                   fields: ["eyebrow", "headline", "accent", "subhead", "body", "cta", "details"], photo: "required", formats: "all" },
-  "stat":        { name: "Big Number",     desc: "One proud number front and center.",
-                   fields: ["eyebrow", "statValue", "statLabel", "headline", "body", "details"], photo: "optional", formats: "all" },
-  "spotlight":   { name: "Team Spotlight", desc: "Circle portrait, name, title, and a quote.",
-                   fields: ["eyebrow", "name", "role", "accent", "quote", "details"], photo: "required", formats: "all" },
-  "event":       { name: "Event / Save the Date", desc: "Date block, time, place, and RSVP.",
-                   fields: ["eyebrow", "headline", "accent", "date", "time", "location", "body", "cta", "details"], photo: "optional", formats: "all" },
-  "list":        { name: "Benefits / Key Points", desc: "Headline plus up to four icon-led points.",
-                   fields: ["eyebrow", "headline", "accent", "bullets", "cta", "details"], photo: "none", formats: "all", iconBullets: true },
-  "quote":       { name: "Quote / Value",  desc: "A core value or quote, set large.",
-                   fields: ["eyebrow", "quote", "name", "role"], photo: "none", formats: "all" }
+  "statement": { name: "Statement",   desc: "Type-led. A bold headline with room to breathe.",       fields: ["eyebrow", "headline", "body", "cta", "details"], photo: "none" },
+  "photo":     { name: "Full Photo",  desc: "Your photo, edge to edge, with the headline over it.",  fields: ["eyebrow", "headline", "body", "cta", "details"], photo: "required" },
+  "framed":    { name: "Framed Photo",desc: "Photo set in a clean frame, words beneath.",            fields: ["eyebrow", "headline", "body", "cta", "details"], photo: "required" },
+  "stat":      { name: "Big Number",  desc: "One proud number, front and center.",                   fields: ["eyebrow", "statValue", "statLabel", "body", "details"], photo: "none" },
+  "spotlight": { name: "Spotlight",   desc: "A person: portrait, name, title, and a quote.",         fields: ["eyebrow", "name", "role", "quote"], photo: "required" },
+  "event":     { name: "Event",       desc: "Date-led invitation with time and place.",              fields: ["eyebrow", "date", "headline", "time", "location", "cta", "details"], photo: "none" },
+  "points":    { name: "Key Points",  desc: "Headline with up to four numbered points.",             fields: ["eyebrow", "headline", "bullets", "cta"], photo: "none" },
+  "quote":     { name: "Quote",       desc: "A quote or core value, set large.",                     fields: ["eyebrow", "quote", "name", "role"], photo: "none" }
 };
+/* Older saved work used these layout names. */
+TGC.TEMPLATE_ALIASES = { headline: "statement", "photo-split": "framed", list: "points" };
 
 /* Slide layouts for PowerPoint decks. */
 TGC.SLIDE_LAYOUTS = {

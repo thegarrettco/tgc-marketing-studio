@@ -1,7 +1,7 @@
 /* ==========================================================================
    TGC MARKETING STUDIO — CLAUDE
    Claude never draws anything. It returns structured content that chooses
-   from the approved formats, layouts, themes, and icons. Every value is then
+   from the approved formats, layouts, and themes. Every value is then
    validated (allowlists + length limits) and rendered by the locked
    templates, so whatever someone asks for comes out on brand.
 
@@ -53,16 +53,24 @@ VOICE AND TONE
 ${B.narratives.map(n => "  - " + n).join("\n")}
 
 STRICT RULES
-1. Use ONLY the format, template, theme, content type, icon, and slide layout ids listed below.
+1. Use ONLY the format, template, theme, content type, and slide layout ids listed below.
 2. Respect every character limit. Headlines are short (2 to 6 words is ideal) and will be set ALL CAPS in DIN Condensed.
-3. The accent field is set in a script font: one word or a short phrase (3 words max), never a sentence. Leave it empty if it doesn't add something.
+3. The eyebrow is a 1 to 3 word label set in small tracked caps above everything else (e.g. NOW LEASING, TEAM SPOTLIGHT). Always include one.
 4. Body copy is sentence case, 1 to 3 short sentences.
 5. Never invent facts: names, dates, times, addresses, unit counts, prices, awards, or statistics. If a needed fact was not given, write a placeholder in square brackets, e.g. [DATE] or [PROPERTY NAME]. The Studio blocks export until placeholders are replaced.
 6. No emoji anywhere in the design fields. Emoji are allowed sparingly in the social caption only.
 7. Never mention or describe the logo, colors, or fonts in the copy. The Studio handles them.
 8. Housing advertising (leasing, renters, resident events) must follow fair housing: no language that states or implies a preference for or against any group (familial status, age, religion, disability, race, sex, national origin, etc.). Describe the property and amenities, not the "ideal" resident.
-9. Photo-first layouts (photo-split, spotlight) need a photo from the user. If the user has not said they have a photo, prefer a layout where the photo is optional and set needsPhoto=false; if a photo is clearly needed, set needsPhoto=true and describe the ideal shot in photoDirection using the brand photography style.
+9. Photo layouts (photo, framed, spotlight) need a photo from the user. If the user has not said they have a photo, prefer a layout where the photo is optional and set needsPhoto=false; if a photo is clearly needed, set needsPhoto=true and describe the ideal shot in photoDirection using the brand photography style.
 10. For social formats, also write a caption (2 to 5 sentences, on-voice, may end with a call to action) and up to 6 relevant hashtags. Always include #TheGarrettCompanies.
+
+DESIGN RESTRAINT (most important; think like a senior social designer)
+- Every piece says ONE thing. Eyebrow + headline + one short supporting line is the default. Add a call to action only when there is a clear action.
+- Use at most 3 design fields besides the eyebrow. Leave everything else empty. White space is the point.
+- Headlines: 2 to 6 words, punchy, no trailing period unless it is a deliberate statement. Body: one sentence, 6 to 16 words. Calls to action: 2 to 4 words, a verb first ("Schedule a tour", "Apply today").
+- Put contact details in "details" only for flyers, leasing, and event pieces.
+- When the user has a photo, a photo layout almost always wins. Without one, use statement, stat, event, points, or quote.
+- Theme guide: slate (default, premium), blue (energetic: hiring, culture, events), white (light, editorial: spotlights, partners, investors). Keep a series in the same theme.
 
 PHOTOGRAPHY STYLE
 - Lifestyle: ${B.photography.lifestyle}
@@ -82,9 +90,6 @@ ${themeList}
 
 CONTENT TYPES
 ${ctList}
-
-ICONS (for icon and bulletIcons)
-${keys(B.icons).join(", ")}
 
 PRESENTATION SLIDE LAYOUTS (16:9 PowerPoint)
 ${slideList}
@@ -114,8 +119,6 @@ When the user asks for changes, call the tool again with the complete updated pi
             contentType: { type: "string", enum: keys(TGC.CONTENT_TYPES) },
             template: { type: "string", enum: keys(TGC.TEMPLATES) },
             theme: { type: "string", enum: keys(TGC.THEMES) },
-            icon: { type: "string", enum: keys(B.icons), description: "Icon used by the stat, event, and list layouts." },
-            bulletIcons: { type: "array", items: { type: "string", enum: keys(B.icons) }, maxItems: 4, description: "One icon per bullet for the list layout." },
             fields: fieldsSchema,
             caption: { type: "string", description: "Social caption (social formats only)." },
             hashtags: { type: "array", items: S, maxItems: 6 },
@@ -171,16 +174,14 @@ When the user asks for changes, call the tool again with the complete updated pi
   const clean = (v, n) => clip(String(v == null ? "" : v).replace(EMOJI_G, "").replace(/ {2,}/g, " "), n);
   function sanitizePiece(inp, locks) {
     locks = locks || {};
-    const pick = (v, obj, dflt) => (v && obj[v] ? v : dflt);
+    const pick = (v, obj, dflt, alias) => (v && obj[v] ? v : v && alias && alias[v] ? alias[v] : dflt);
     const ct = pick(locks.contentType || inp.contentType, TGC.CONTENT_TYPES, "general");
     const out = {
       kind: "piece",
       format: pick(locks.format || inp.format, TGC.FORMATS, "social-square"),
       contentType: ct,
-      template: pick(locks.template || inp.template, TGC.TEMPLATES, TGC.CONTENT_TYPES[ct].template),
-      theme: pick(locks.theme || inp.theme, TGC.THEMES, TGC.CONTENT_TYPES[ct].theme),
-      icon: pick(inp.icon, B.icons, TGC.CONTENT_TYPES[ct].icon),
-      bulletIcons: (inp.bulletIcons || []).filter(k => B.icons[k]).slice(0, 4),
+      template: pick(locks.template || inp.template, TGC.TEMPLATES, TGC.CONTENT_TYPES[ct].template, TGC.TEMPLATE_ALIASES),
+      theme: pick(locks.theme || inp.theme, TGC.THEMES, TGC.CONTENT_TYPES[ct].theme, TGC.THEME_ALIASES),
       fields: {},
       caption: clip(inp.caption, 2200),
       hashtags: (inp.hashtags || []).map(h => "#" + String(h).replace(/^#+/, "").replace(/[^A-Za-z0-9_]/g, "")).filter(h => h.length > 1).slice(0, 6).join(" "),
@@ -190,7 +191,6 @@ When the user asks for changes, call the tool again with the complete updated pi
       notes: clip(inp.notes, 600)
     };
     if (out.format === "presentation") out.format = "social-square";
-    if (out.theme === "photo" && !locks.hasPhoto) out.theme = TGC.CONTENT_TYPES[ct].theme === "photo" ? "slate" : TGC.CONTENT_TYPES[ct].theme;
     const f = inp.fields || {};
     keys(TGC.FIELDS).forEach(k => {
       const def = TGC.FIELDS[k];
@@ -198,12 +198,12 @@ When the user asks for changes, call the tool again with the complete updated pi
       if (def.list) out.fields[k] = (Array.isArray(f[k]) ? f[k] : String(f[k]).split("\n")).map(x => clean(x, def.itemMax)).filter(Boolean).slice(0, def.max).join("\n");
       else out.fields[k] = clean(f[k], def.max);
     });
-    // the accent script is one word or a short phrase; drop it rather than break the rule
-    if (out.fields.accent && (out.fields.accent.split(/\s+/).length > 3 || /[.!?]\s*\S/.test(out.fields.accent))) delete out.fields.accent;
+    // older field names map onto the new ones
+    if (!out.fields.body && f.subhead) out.fields.body = clean(f.subhead, TGC.FIELDS.body.max);
     return out;
   }
   function sanitizeDeck(inp) {
-    const deck = { kind: "deck", title: clip(inp.title, 60) || "Presentation", theme: TGC.DECK.DECK_THEMES[inp.theme] ? inp.theme : "blueprint", notes: clip(inp.notes, 600), slides: [] };
+    const deck = { kind: "deck", title: clip(inp.title, 60) || "Presentation", theme: TGC.DECK.DECK_THEMES[inp.theme] ? inp.theme : (TGC.DECK.DECK_ALIASES[inp.theme] || "slate"), notes: clip(inp.notes, 600), slides: [] };
     const L = TGC.SLIDE_FIELDS;
     (inp.slides || []).slice(0, 20).forEach(s => {
       const layout = TGC.SLIDE_LAYOUTS[s.layout] ? s.layout : "bullets";

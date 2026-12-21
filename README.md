@@ -1,22 +1,18 @@
 # TGC Marketing Studio
 
 A self-service marketing tool for everyone at The Garrett Companies. Anyone can make an on-brand
-social post, story, flyer, lobby screen, email banner, or PowerPoint deck, either by filling in a
-pre-approved template or by describing what they need to Claude. Whichever route they take, the
-result follows the 2026 TGC Brand Book: approved logos, colors, type roles, textures, icons, voice,
-and fair-housing marks.
+social post, story, flyer, lobby screen, email banner, or PowerPoint deck, either by describing it to
+Claude or by starting from a layout. Either way, the result comes out in one consistent, elevated
+design system built on the 2026 TGC Brand Book.
 
-The interface matches the Asset Management / EG Executive Dashboard (same header, background,
-cards, selects, and Poppins type).
+## How it works
 
-## What it does
-
-| Workspace | What people do there |
+| Page | What people do there |
 |---|---|
-| **Create a piece** | Pick a format, a topic (post target), one of 7 locked layouts, and an approved color theme. Fill in the content, add a photo, then download. |
-| **Ask Claude** | Describe the piece in plain English ("Instagram post: we were named a Top Workplace…"). Claude picks the format, layout and theme and writes the copy, and the Studio renders it. People can ask for changes, export directly, or open it in the builder to fine-tune. |
-| **Brand snapshot** | One-page brand reference: logos, rules and misuse, palette with HEX/RGB/CMYK/PMS, type, voice and tone, narratives, core values, icons, textures, photography, audiences, fair housing, offices. Prints to PDF. |
-| **Asset library** | Download approved logos, icons, textures, and housing marks. Links to the SharePoint Branding folder for vector files. |
+| **Create** (start page) | A single prompt: *"What are we making today?"* Describe the piece, optionally pick a format and attach a photo, and press **Create**. Claude writes the copy, picks the layout and color, and opens the editor. Below the prompt are eight live layout starters (Announcement, Now leasing, Team spotlight, Now hiring, Event, Big number, Quote or value, Presentation) and a *Continue editing* card for the last piece. |
+| **Editor** | The canvas on the left, three tabs on the right. **Claude:** a chat for changes ("shorter", "try the blue", "make a story version") with one-tap suggestions. **Content:** every text field, photo upload with crop, and the social caption. **Design:** format, layout, color, footer options. The toolbar shows the live **Brand Check** and a **Download** menu (PNG, PDF, PowerPoint, copy caption, send to Marketing). |
+| **Brand Kit** | Logo do's and don'ts, palette (click to copy HEX), type, the design system, voice, core values, photography, fair housing, offices. Prints to PDF. |
+| **Assets** | Downloadable logos, fair-housing marks and textures, plus a link to the SharePoint Branding folder. |
 
 **Formats:** square, portrait (4:5), story (9:16), LinkedIn / landscape, 8.5 x 11 print flyer (300 dpi),
 16:9 screen / signage, 3:1 email or web banner, and editable 16:9 PowerPoint decks.
@@ -24,29 +20,40 @@ cards, selects, and Poppins type).
 **Exports:** PNG, PDF (print flyers at true letter size), and PowerPoint (.pptx) with native,
 editable text.
 
+## The design system
+
+Every piece is built on the same editorial frame, so a feed of TGC posts reads as one family:
+
+- **Top left:** a short gold rule and a tracked, all-caps label (NOW LEASING, TEAM SPOTLIGHT).
+- **Open space** in the middle. Restraint is what makes it feel premium.
+- **The message, anchored low:** one condensed all-caps headline, one supporting line, and an
+  optional call to action with a drawn arrow.
+- **Footer:** a hairline, the logo, and either the website or the fair-housing marks.
+
+There are **8 layouts** (Statement, Full Photo, Framed Photo, Big Number, Spotlight, Event,
+Key Points, Quote) and **3 color themes** (Slate, Garrett Blue, White), each a soft gradient. Gold
+is used only as an accent. There are no icons, textures, swooshes or script type in the pieces; the
+only marks besides the logo are the Equal Housing Opportunity, pet-friendly and accessibility icons
+on housing ads. Slides use the same language: dark title, section, quote and closing slides, and
+light content slides with numbered rows and hairlines.
+
 ## How the brand is enforced
 
 - **Locked templates.** Nobody, including Claude, places logos, picks colors, or chooses fonts.
   People supply words and photos; the templates do the design.
-- **Logos.** Placed only from the official files. The color logo appears only on white (or a white
-  tab on concrete); the white logo is used everywhere else. Clear space is reserved, and no effects
-  are applied.
-- **Type roles.** DIN Condensed for headlines (ALL CAPS), Helvetica Neue Bold for sub heads,
-  Century Gothic for body copy, and Cosmoball for a single accent word or short phrase. Steelfish
-  is never typed.
-- **Colors.** Six approved themes built from the brand palette.
-- **Fair housing.** Housing ads (leasing and resident pieces) get the Equal Housing Opportunity
-  marks automatically, and they can't be turned off.
+- **Logos.** Placed only from the official files: full color on white, the white logo everywhere
+  else, with clear space reserved.
+- **Fair housing.** Leasing and resident pieces get the housing marks automatically, and they can't
+  be turned off.
 - **Brand Check.** Runs on every change. It blocks export for missing required content, text that
-  won't fit at a readable size, emoji in the design, over-long accent phrases, missing photos, and
-  leftover `[PLACEHOLDERS]`. It warns about stuffy or overtly corporate wording, ALL CAPS body copy,
-  low-resolution photos, and copy that a banner format leaves out.
-- **Claude's guardrails.** Claude receives the full brand book (voice, narratives, values, facts,
-  rules) and can only answer through two structured tools whose fields are limited to the approved
-  ids and character limits. The Studio re-validates everything it returns: unknown values fall back
-  to approved ones, text is trimmed at word boundaries, emoji are stripped, and rule-breaking accents
-  are dropped. Claude is told never to invent facts; it writes `[BRACKETS]` instead, and the Studio
-  won't export until they are replaced.
+  won't fit at a readable size, emoji in the design, missing photos, and leftover `[PLACEHOLDERS]`.
+  It warns about busy pieces (more than 4 text elements), long headlines, stuffy wording, ALL CAPS
+  body copy, low-resolution photos, and copy that a banner leaves out.
+- **Claude's guardrails.** Claude receives the brand book (voice, narratives, values, facts, rules)
+  plus design-restraint guidance, and can only answer through two structured tools limited to the
+  approved ids and character limits. The Studio re-validates everything it returns: unknown values
+  fall back to approved ones, text is trimmed at word boundaries, and emoji are stripped. Claude
+  never invents facts; it writes `[BRACKETS]`, and the Studio won't export until they're replaced.
 
 All brand data lives in one file, **`js/brand.js`**. Edit it there and it changes everywhere,
 including Claude's instructions.
@@ -55,17 +62,17 @@ including Claude's instructions.
 
 ```
 index.html              The app (static site; no build step)
-css/studio.css          Dashboard-matched interface
+css/studio.css          Interface
 css/fonts.css           Brand fonts with free stand-ins
 js/config.js            <- the only file you edit after deploying
-js/brand.js             Brand system: colors, fonts, logos, icons, voice, themes, formats, layouts, limits
-js/render.js            Canvas engine: logo placement, textures, text fitting
-js/templates.js         The 7 locked layouts, adaptive to every format
+js/brand.js             Brand system: colors, fonts, logos, voice, themes, formats, layouts, limits
+js/render.js            Canvas engine: logo placement, gradients, text fitting
+js/templates.js         The 8 locked layouts, adaptive to every format
 js/deck.js              PowerPoint slide layouts and .pptx export
 js/guard.js             Brand Check rules
 js/ai.js                Claude: system prompt, tools, validation, copy/paste fallback
-js/app.js               Interface wiring and exports
-assets/                 Logos, icons, textures, housing marks (from SharePoint Branding), fonts folder
+js/app.js               Start page, editor, Brand Kit, Assets, exports
+assets/                 Logos, housing marks, textures (from SharePoint Branding), fonts folder
 vendor/                 jsPDF, PptxGenJS, OFL stand-in fonts (bundled, so there are no CDN dependencies)
 worker/                 Cloudflare Worker that holds the Anthropic API key
 .github/workflows/      GitHub Pages deployment
@@ -84,8 +91,9 @@ http://localhost:8080. Opening `index.html` directly from disk won't work, becau
 canvas exports from `file://` pages.
 
 ### 2. Connect Claude (Cloudflare Worker)
-Without this step the Studio still works: **Ask Claude** switches to a copy-the-prompt /
-paste-the-reply flow that works with Claude.ai.
+Without this step the Studio still works: pressing **Create** opens a short copy-the-prompt /
+paste-the-reply window that works with Claude.ai. The pill in the top-right corner shows which mode
+you're in ("Claude connected" or "Claude via Claude.ai").
 
 1. Create an API key in the Claude Console (https://console.anthropic.com).
 2. Deploy the Worker. You can paste `worker/worker.js` into a new Worker in the Cloudflare
@@ -96,7 +104,8 @@ paste-the-reply flow that works with Claude.ai.
    ```
 3. Set the Worker variable `ALLOWED_ORIGINS` to the Pages URL, for example
    `https://your-org.github.io`. Requests from any other site are refused.
-4. Put the Worker URL in `js/config.js`:
+4. Put the Worker URL in `js/config.js`. **When you update the repo later, don't overwrite this
+   file**, or Claude switches back to copy-and-paste mode:
    ```js
    workerUrl: "https://tgc-marketing-studio.<account>.workers.dev",
    ```
@@ -110,7 +119,7 @@ change `CLAUDE_MODEL` in `wrangler.toml` to use another model.
 ### 3. Add the licensed brand fonts (recommended)
 See `assets/fonts/README.md`. Until then, the Studio uses close stand-ins: Barlow Condensed,
 Inter, Questrial, and Kaushan Script. Computers with the brand fonts installed use them
-automatically. The Preview card shows which brand fonts were found.
+automatically.
 
 **PowerPoint files** name the real brand fonts. Anyone who edits a deck should have DIN Condensed,
 Helvetica Neue, and Century Gothic installed (DIN Condensed and Helvetica Neue come with macOS; PCs
@@ -118,15 +127,15 @@ need them from SharePoint). Otherwise PowerPoint substitutes wider fonts and lon
 
 ### 4. Optional settings in `js/config.js`
 - `marketingEmail`: shows a **Send to Marketing for approval** button that opens a pre-filled email.
-- `brandFolderUrl`: the SharePoint link shown in the Asset Library.
+- `brandFolderUrl`: the SharePoint link shown on the Assets page.
 
 ## Extending it
 
 - **New post target or topic:** add an entry to `TGC.CONTENT_TYPES` in `brand.js`, and optionally
   add starter copy in `SAMPLES` in `app.js`.
 - **New size:** add it to `TGC.FORMATS`. Every layout adapts automatically.
-- **New icon or texture:** drop the PNG in `assets/` and register it in `TGC.BRAND.icons` or
-  `TGC.BRAND.textures`.
+- **New color theme:** add it to `TGC.THEMES` (a two-stop gradient plus ink, label and accent
+  colors). Keep the set small; consistency is the point.
 - **New layout:** add a function to `T` in `templates.js` and declare it in `TGC.TEMPLATES`.
   Claude picks it up automatically.
 - **Affiliate brands** (Garrett Construction, Garrett Residential, and so on): the logo files are in
@@ -135,11 +144,10 @@ need them from SharePoint). Otherwise PowerPoint substitutes wider fonts and lon
 
 ## Notes
 
-- The concrete textures in `assets/textures/` were taken from the Brand Book PDF (648 px). The
-  full-resolution files in SharePoint (`Textures/concrete-wall.jpg`, about 14 MB) are too large to
-  host as they are. To use them, export a 2000 px JPG and replace `concrete-1.jpg`.
-- The header and page background images load from the same Wix URLs the dashboards use. If those
-  are unavailable, the header falls back to solid slate.
+- The textures in `assets/textures/` are offered on the Assets page for print and environmental
+  work; the Studio's templates don't use them.
+- Updating from an earlier version: replace everything except `js/config.js`. The old `assets/icons`
+  folder is no longer used and can be deleted. Saved work from the previous version carries over.
 - Work in progress is saved in the browser's local storage. Photos are not saved, so they need to be
   re-added after a page reload.
 - Third-party licenses: jsPDF (MIT), PptxGenJS (MIT), and the stand-in fonts (SIL OFL). The license

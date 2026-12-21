@@ -13,13 +13,14 @@
     headline: { stack: '"TGC Headline","Barlow Condensed","DIN Condensed","Arial Narrow",sans-serif', weight: 700, lh: 0.92, track: 0.01 },
     subhead:  { stack: '"TGC Subhead","Inter","Helvetica Neue",Helvetica,Arial,sans-serif',          weight: 700, lh: 1.18, track: 0.02 },
     body:     { stack: '"TGC Body","Questrial","Century Gothic",sans-serif',                         weight: 400, lh: 1.42, track: 0 },
-    accent:   { stack: '"TGC Accent","Kaushan Script",cursive',                                       weight: 400, lh: 1.05, track: 0 }
+    accent:   { stack: '"TGC Accent","Kaushan Script",cursive',                                       weight: 400, lh: 1.05, track: 0 },
+    eyebrow:  { stack: '"TGC Subhead","Inter","Helvetica Neue",Helvetica,Arial,sans-serif',          weight: 700, lh: 1.2,  track: 0.16 }
   };
   function font(role, size) { const f = FONT[role]; return `${f.weight} ${Math.round(size)}px ${f.stack}`; }
 
   async function loadFonts() {
     const probes = [];
-    for (const role of Object.keys(FONT)) {
+    for (const role of Object.keys(FONT).filter(r => r !== "eyebrow")) {
       const f = FONT[role];
       f.stack.split(",").slice(0, 2).forEach(fam => probes.push(`${f.weight} 40px ${fam.trim()}`));
     }
@@ -48,7 +49,6 @@
     for (const [k, src] of Object.entries(B.logos)) jobs.push(loadImage(src).then(i => assets["logo:" + k] = i));
     for (const [k, t] of Object.entries(B.textures)) jobs.push(loadImage(t.src).then(i => assets["tex:" + k] = i));
     for (const [k, src] of Object.entries({ white: B.housing.white, black: B.housing.black })) jobs.push(loadImage(src).then(i => assets["housing:" + k] = i));
-    for (const [k, ic] of Object.entries(B.icons)) jobs.push(loadImage(ic.src).then(i => assets["icon:" + k] = i));
     await Promise.all(jobs);
     await loadFonts();
     return assets;
@@ -127,7 +127,8 @@
     for (;;) {
       measured = blocks.map(b => {
         if (b.kind === "custom") return { b, h: b.measure(ctx, rect.w, scale) };
-        const f = fit(ctx, b.text, b.role, b.width ? b.width * rect.w : rect.w, b.max * scale, Math.max(b.min, b.max * scale * 0.55), b.lines || 3, b.caps);
+        const sc = b.lock ? Math.max(scale, 0.9) : scale;   // locked blocks (supporting copy) stay readable; headlines flex
+        const f = fit(ctx, b.text, b.role, b.width ? b.width * rect.w : rect.w, b.max * sc, Math.max(b.min, b.max * sc * 0.55), b.lines || 3, b.caps);
         return { b, f, h: f ? f.h : 0 };
       });
       total = measured.reduce((s, m, i) => s + m.h + (i < measured.length - 1 ? (m.b.gap || 0) * scale : 0), 0);
@@ -161,7 +162,9 @@
     const dw = img.width * s, dh = img.height * s;
     const px = (crop.x == null ? 50 : crop.x) / 100, py = (crop.y == null ? 50 : crop.y) / 100;
     const dx = x - (dw - w) * px, dy = y - (dh - h) * py;
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
     ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.restore();
   }
   function texture(ctx, key, x, y, w, h, alpha, tileScale) {
     const img = assets["tex:" + key];
@@ -178,10 +181,20 @@
     }
     ctx.restore();
   }
+  /* Solid themes use a soft diagonal gradient (top-left light to bottom-right
+     deep). It reads as rich and photographic instead of flat. */
+  function fillBg(ctx, x, y, w, h, bg) {
+    if (Array.isArray(bg)) {
+      const g = ctx.createLinearGradient(x, y, x + w * 0.55, y + h);
+      g.addColorStop(0, bg[0]); g.addColorStop(1, bg[1]);
+      ctx.fillStyle = g;
+    } else ctx.fillStyle = bg;
+    ctx.fillRect(x, y, w, h);
+  }
   function paintBackground(ctx, W, H, theme, spec) {
-    ctx.fillStyle = theme.bg; ctx.fillRect(0, 0, W, H);
+    fillBg(ctx, 0, 0, W, H, theme.bg);
     if (theme.texture) texture(ctx, theme.texture, 0, 0, W, H, theme.textureAlpha == null ? 1 : theme.textureAlpha);
-    if (theme.texture === "concrete") { ctx.fillStyle = "rgba(244,245,246,0.55)"; ctx.fillRect(0, 0, W, H); }
+
   }
   /* Full-bleed photo with an on-brand scrim so text always stays legible. */
   function photoBackground(ctx, W, H, img, crop, tint, strength) {
@@ -232,6 +245,12 @@
     ctx.bezierCurveTo(W * 0.35, H - d * 0.15, W * 0.7, H - d * 0.55, W, H - d);
     ctx.lineTo(W, H); ctx.closePath(); ctx.fill(); ctx.restore();
   }
+  /* Thin gradient strip along the bottom edge: the Studio's one signature accent. */
+  function strip(ctx, W, H, colors, h) {
+    const g = ctx.createLinearGradient(0, 0, W, 0);
+    g.addColorStop(0, colors[0]); g.addColorStop(1, colors[1] || colors[0]);
+    ctx.fillStyle = g; ctx.fillRect(0, H - h, W, h);
+  }
   /* Gold vertical bar used beside headings throughout the brand book. */
   function goldBar(ctx, x, y, h, w, color) { ctx.fillStyle = color || "#FDB82B"; ctx.fillRect(x, y, w, h); }
 
@@ -267,15 +286,7 @@
     ctx.drawImage(img, dx, y, w, height);
     return { x: dx, y, w, h: height };
   }
-  function icon(ctx, key, cx, cy, size, plate) {
-    const img = assets["icon:" + key];
-    if (!img) return;
-    if (plate) {
-      ctx.save(); ctx.fillStyle = plate; ctx.beginPath(); ctx.arc(cx, cy, size * 0.62, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-    }
-    const s = size / Math.max(img.width, img.height);
-    ctx.drawImage(img, cx - img.width * s / 2, cy - img.height * s / 2, img.width * s, img.height * s);
-  }
+
   function circlePhoto(ctx, img, cx, cy, r, crop, ringColor, ring2) {
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.closePath();
@@ -283,7 +294,7 @@
     if (img) cover(ctx, img, cx - r, cy - r, r * 2, r * 2, crop);
     ctx.restore();
     ctx.save();
-    ctx.lineWidth = r * 0.07; ctx.strokeStyle = ringColor || "#0070B9";
+    ctx.lineWidth = r * 0.035; ctx.strokeStyle = ringColor || "#0070B9";
     ctx.beginPath(); ctx.arc(cx, cy, r + ctx.lineWidth / 2, 0, Math.PI * 2); ctx.stroke();
     if (ring2) {   // an open arc, a nod to the logo-mark
       ctx.lineWidth = r * 0.035; ctx.strokeStyle = ring2; ctx.lineCap = "round";
@@ -292,13 +303,22 @@
     }
     ctx.restore();
   }
+  /* Shown until a photo is added: quiet, obviously a slot, never mistaken for art. */
   function placeholder(ctx, x, y, w, h, label) {
-    ctx.save(); ctx.fillStyle = "#7792A5"; ctx.fillRect(x, y, w, h);
-    texture(ctx, "blueprintLines", x, y, w, h, 0.5);
-    ctx.fillStyle = "#FFFFFF"; ctx.font = font("subhead", Math.min(w, h) * 0.06); ctx.textAlign = "center";
-    ctx.fillText(label || "ADD A PHOTO", x + w / 2, y + h / 2); ctx.restore();
+    ctx.save();
+    const g = ctx.createLinearGradient(x, y, x + w, y + h);
+    g.addColorStop(0, "#8FA4B4"); g.addColorStop(1, "#6C8394");
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    const k = Math.min(w, h);
+    ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = Math.max(2, k * 0.006);
+    const cx = x + w / 2, cy = y + h / 2 - k * 0.03, r = k * 0.06;
+    roundRect(ctx, cx - r * 1.3, cy - r, r * 2.6, r * 2, r * 0.3); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.55, 0, Math.PI * 2); ctx.stroke();
+    setText(ctx, "eyebrow", Math.max(10, k * 0.03), "rgba(255,255,255,0.85)");
+    ctx.textAlign = "center"; ctx.fillText(label || "ADD A PHOTO", cx, cy + r * 2.1); ctx.textAlign = "left";
+    ctx.restore();
   }
 
   TGC.R = { FONT, font, loadFonts, loadImage, preload, assets, setText, prep, wrap, fit, drawFitted, stack, cover, texture,
-            paintBackground, photoBackground, hexToRgb, roundRect, swoosh, bottomWave, goldBar, logo, housing, icon, circlePhoto, placeholder };
+            fillBg, paintBackground, photoBackground, hexToRgb, roundRect, swoosh, bottomWave, strip, goldBar, logo, housing, circlePhoto, placeholder };
 })();

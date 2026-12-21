@@ -2,20 +2,23 @@
    TGC MARKETING STUDIO — PRESENTATION ENGINE
    Every slide layout is described as a list of drawing "ops". The preview
    canvas runs all of them. The PowerPoint exporter rasterizes only the
-   decorative "shape" ops into the slide background and rebuilds logos,
-   icons and every word as native, editable PowerPoint objects.
+   decorative "shape" ops into the slide background and rebuilds the logo
+   and every word as native, editable PowerPoint objects.
    Canvas space is 1920 x 1080 (16:9). 1 px = 0.5 pt in PowerPoint.
    ========================================================================== */
 (function () {
   const R = TGC.R, B = TGC.BRAND;
   const W = 1920, H = 1080, M = 110;
 
+  /* Two dark looks for title / section / quote / closing slides. Content
+     slides are always light so decks stay readable on any projector. */
   const DECK_THEMES = {
-    blueprint: { name: "Blueprint Blue", dark: TGC.THEMES.blueprint },
-    slate:     { name: "Slate",          dark: TGC.THEMES.slate },
-    charcoal:  { name: "Charcoal",       dark: TGC.THEMES.charcoal }
+    slate: { name: "Slate",        dark: TGC.THEMES.slate, body: "#C9D0D6", muted: "#93A0AB" },
+    blue:  { name: "Garrett Blue", dark: TGC.THEMES.blue,  body: "#D6E8F5", muted: "#9CC6E6" }
   };
-  const LIGHT = TGC.THEMES.white;
+  const DECK_ALIASES = { blueprint: "blue", charcoal: "slate" };
+  const dt = deck => DECK_THEMES[deck.theme] || DECK_THEMES[DECK_ALIASES[deck.theme]] || DECK_THEMES.slate;
+  if (!B.fonts.eyebrow) B.fonts.eyebrow = B.fonts.subhead;
 
   /* ------------------------------------------------------------ op helpers */
   const shape = draw => ({ t: "shape", draw });
@@ -30,112 +33,126 @@
     const dx = align === "right" ? x - w : align === "center" ? x - w / 2 : x;
     return img("logo:" + key, dx, y, w, h);
   }
-  function darkBg(th) {
-    return shape(ctx => { R.paintBackground(ctx, W, H, th); R.swoosh(ctx, W, H, th, "bottom-right"); });
+  const rule = (x, y, w, color, h) => shape(ctx => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h || 2); });
+  /* Label: short gold rule + tracked caps, same as the social pieces. */
+  function label(key, text, color, x, y, w) {
+    if (!text) return [];
+    return [rule(x, y + 13, 56, color, 3), txt(key, text, "eyebrow", 24, color, x + 78, y, w - 78, 34, { caps: true, lines: 1, fixed: true })];
   }
-  function lightChrome(deck, index, opts) {
+  function darkFrame(deck, th, index, opts) {
     opts = opts || {};
     return [
-      shape(ctx => { ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, W, H); R.bottomWave(ctx, W, H, 70); }),
-      logoOp("Color", "mark", W - M, 64, 74, "right"),
-      txt("footerL", `THE GARRETT COMPANIES  |  ${(deck.title || "").toUpperCase()}`, "subhead", 17, "#333E48", M, H - 112, 1100, 30, { lines: 1, caps: true, fixed: true }),
-      txt("footerR", `${B.websiteDisplay}   ${String(index + 1).padStart(2, "0")}`, "subhead", 17, "#0070B9", W - M - 600, H - 112, 600, 30, { lines: 1, align: "right", fixed: true })
-    ];
+      shape(ctx => { R.paintBackground(ctx, W, H, th); ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillRect(M, H - 150, W - M * 2, 2); }),
+      opts.noLogo ? null : logoOp("Reverse", "horizontal", M, H - 116, 46),
+      txt("footerR", opts.right != null ? opts.right : B.websiteDisplay, "eyebrow", 18, dt(deck).muted, W - M - 700, H - 104, 700, 28, { caps: true, lines: 1, align: "right", fixed: true })
+    ].filter(Boolean);
   }
-  function titleWithBar(title, x, y, w, color, size) {
+  function lightFrame(deck, index) {
     return [
-      shape(ctx => R.goldBar(ctx, x - 40, y + 6, size * 0.92, 14, "#FDB82B")),
-      txt("title", title, "headline", size || 96, color || "#333E48", x, y, w, size * 1.0, { caps: true, lines: 1, min: 56 })
+      shape(ctx => { R.paintBackground(ctx, W, H, TGC.THEMES.white); ctx.fillStyle = "#E1E5E9"; ctx.fillRect(M, H - 130, W - M * 2, 2); }),
+      ...label("label", deck.title, "#0070B9", M, 96, 1200),
+      logoOp("Color", "horizontal", M, H - 98, 40),
+      txt("footerR", String(index + 1).padStart(2, "0"), "eyebrow", 20, "#7792A5", W - M - 200, H - 92, 200, 30, { lines: 1, align: "right", fixed: true })
     ];
   }
+  const title = (t, x, y, w, size) => txt("title", t, "headline", size || 92, "#2B343D", x, y, w, (size || 92) * 2, { caps: true, lines: 2, min: 56 });
   const lines = v => (Array.isArray(v) ? v : String(v || "").split("\n")).map(s => s.trim()).filter(Boolean);
 
   /* ----------------------------------------------------------- layouts */
   const L = {};
-  L.title = (s, deck) => {
-    const th = DECK_THEMES[deck.theme || "blueprint"].dark;
+  L.title = (s, deck, i) => {
+    const th = dt(deck).dark;
     return [
-      darkBg(th),
-      logoOp("Reverse", "horizontal", M, 90, 64),
-      shape(ctx => R.goldBar(ctx, M, 380, 300, 16, "#FDB82B")),
-      txt("eyebrow", s.eyebrow, "subhead", 34, th.eyebrow, M + 50, 372, 1100, 44, { caps: true, lines: 1 }),
-      txt("title", s.title, "headline", 150, "#FFFFFF", M + 50, 430, 1150, 400, { caps: true, lines: 3, min: 80, valign: "top" }),
-      txt("subtitle", s.subtitle, "subhead", 42, th.sub === "#FFFFFF" ? "#E6E7E8" : th.sub, M + 50, 790, 1100, 120, { lines: 2, min: 28 }),
-      txt("presenter", s.presenter, "body", 30, "#E6E7E8", M + 50, 930, 1100, 50, { lines: 1 })
+      ...darkFrame(deck, th, i),
+      ...label("eyebrow", s.eyebrow, "#FDB82B", M, 120, 1200),
+      txt("title", s.title, "headline", 150, "#FFFFFF", M, 300, 1400, 450, { caps: true, lines: 3, min: 84, valign: "bottom" }),
+      txt("subtitle", s.subtitle, "body", 40, dt(deck).body, M, 790, 1300, 60, { lines: 1, min: 26 }),
+      txt("presenter", s.presenter, "eyebrow", 22, "#FDB82B", M, 870, 1300, 34, { lines: 1, caps: true, min: 16 })
     ];
   };
   L.section = (s, deck, i) => {
-    const th = TGC.THEMES.slate;
+    const th = dt(deck).dark;
     return [
-      darkBg(th),
-      txt("number", s.number || String(i).padStart(2, "0"), "headline", 320, "#FDB82B", M, 230, 600, 320, { lines: 1, caps: true }),
-      shape(ctx => { ctx.fillStyle = "#6EBCE9"; ctx.fillRect(M, 590, 220, 14); }),
-      txt("title", s.title, "headline", 130, "#FFFFFF", M, 630, 1300, 260, { caps: true, lines: 2, min: 70 }),
-      txt("subtitle", s.subtitle, "subhead", 40, "#6EBCE9", M, 900, 1300, 100, { lines: 2, min: 26 }),
-      logoOp("Reverse", "mark", W - M, 90, 120, "right")
+      ...darkFrame(deck, th, i, { right: String(i + 1).padStart(2, "0") }),
+      txt("number", s.number || String(i).padStart(2, "0"), "headline", 200, "#FDB82B", M, 300, 500, 200, { lines: 1, caps: true }),
+      txt("title", s.title, "headline", 130, "#FFFFFF", M, 520, 1500, 250, { caps: true, lines: 2, min: 70 }),
+      txt("subtitle", s.subtitle, "body", 40, dt(deck).body, M, 790, 1400, 110, { lines: 2, min: 26 })
     ];
   };
+  /* Bullets set as numbered editorial rows, each its own editable text box. */
   L.bullets = (s, deck, i) => {
     const items = lines(s.bullets).slice(0, 6);
-    return [
-      ...lightChrome(deck, i),
-      ...titleWithBar(s.title, M + 40, 96, 1500),
-      txt("bullets", items.join("\n"), "body", 42, "#333E48", M + 40, 270, 1560, 640, { bullets: true, lines: 12, min: 26, bulletColor: "#0070B9" })
-    ];
-  };
-  L.image = (s, deck, i) => {
-    const items = lines(s.bullets).slice(0, 4);
-    const px = 1010, d = 110;
-    return [
-      ...lightChrome(deck, i).filter(o => o.key !== "footerR" && !(o.t === "image" && o.key.startsWith("logo:mark"))),
-      shape((ctx, sp) => {
-        ctx.save(); ctx.beginPath(); ctx.moveTo(px + d, 0); ctx.lineTo(W, 0); ctx.lineTo(W, H); ctx.lineTo(px - d, H); ctx.closePath(); ctx.clip();
-        const ph = sp.photos && sp.photos[s._photoKey];
-        if (ph) R.cover(ctx, ph, px - d, 0, W - px + d, H, s.crop); else R.placeholder(ctx, px - d, 0, W - px + d, H, "ADD A PHOTO");
-        ctx.restore();
-        ctx.fillStyle = "#6EBCE9"; ctx.beginPath(); ctx.moveTo(px + d, 0); ctx.lineTo(px + d + 22, 0); ctx.lineTo(px - d + 22, H); ctx.lineTo(px - d, H); ctx.closePath(); ctx.fill();
-      }),
-      ...titleWithBar(s.title, M + 40, 96, px - d - M - 80, "#333E48", 88),
-      txt("body", s.body, "body", 36, "#333E48", M + 40, 250, px - d - M - 120, items.length ? 300 : 620, { lines: items.length ? 6 : 12, min: 24 }),
-      items.length ? txt("bullets", items.join("\n"), "subhead", 34, "#333E48", M + 40, 590, px - d - M - 120, 330, { bullets: true, lines: 8, min: 22, bulletColor: "#FDB82B" }) : null
-    ].filter(Boolean);
-  };
-  L.stats = (s, deck, i) => {
-    const stats = lines(s.stats).slice(0, 4).map(l => { const [v, ...rest] = l.split("|"); return { v: (v || "").trim(), l: rest.join("|").trim() }; });
-    const n = Math.max(1, stats.length), gap = 36, tw = (W - M * 2 - 80 - gap * (n - 1)) / n, ty = 300, thh = 520;
-    const ops = [...lightChrome(deck, i), ...titleWithBar(s.title, M + 40, 96, 1500)];
-    stats.forEach((st, k) => {
-      const x = M + 40 + k * (tw + gap);
-      ops.push(shape(ctx => { ctx.fillStyle = "#333E48"; ctx.fillRect(x, ty, tw, thh); R.texture(ctx, "blueprintLines", x, ty, tw, thh, 0.12); ctx.fillStyle = "#FDB82B"; ctx.fillRect(x, ty, tw, 12); }));
-      ops.push(txt("stat" + k, st.v, "headline", n > 3 ? 150 : 190, "#FDB82B", x + 44, ty + 70, tw - 88, 210, { caps: true, lines: 1, min: 70 }));
-      ops.push(txt("label" + k, st.l, "subhead", 34, "#FFFFFF", x + 44, ty + 310, tw - 88, 170, { caps: true, lines: 3, min: 20 }));
+    const ops = [...lightFrame(deck, i), title(s.title, M, 160, 1600)];
+    const top = 400, bottom = H - 190, n = Math.max(1, items.length), rh = Math.min(140, (bottom - top) / n);
+    items.forEach((t, k) => {
+      const y = top + k * rh;
+      ops.push(rule(M, y, W - M * 2, "#E1E5E9", 2));
+      ops.push(txt("n" + k, String(k + 1).padStart(2, "0"), "headline", 40, "#FDB82B", M, y + rh * 0.5 - 22, 100, 50, { lines: 1, fixed: true }));
+      ops.push(txt("b" + k, t, "body", 38, "#2B343D", M + 130, y + rh * 0.5 - 24, W - M * 2 - 130, rh - 20, { lines: 2, min: 24 }));
     });
     return ops;
   };
-  L.quote = (s, deck) => {
-    const th = DECK_THEMES[deck.theme || "blueprint"].dark;
+  L.image = (s, deck, i) => {
+    const items = lines(s.bullets).slice(0, 4);
+    const px = Math.round(W * 0.52), tw = px - M * 2;
+    const ops = [
+      ...lightFrame(deck, i).filter(o => o.key !== "footerR"),
+      shape((ctx, sp) => {
+        const ph = sp.photos && sp.photos[s._photoKey];
+        if (ph) R.cover(ctx, ph, px, 0, W - px, H, s.crop); else R.placeholder(ctx, px, 0, W - px, H, "ADD A PHOTO");
+      }),
+      title(s.title, M, 160, tw, 84),
+      txt("body", s.body, "body", 34, "#55606B", M, 400, tw, items.length ? 220 : 480, { lines: items.length ? 5 : 10, min: 22 })
+    ];
+    const top = s.body ? 650 : 420, rh = 84;
+    items.forEach((t, k) => {
+      const y = top + k * rh;
+      ops.push(rule(M, y, tw, "#E1E5E9", 2));
+      ops.push(txt("n" + k, String(k + 1).padStart(2, "0"), "headline", 30, "#FDB82B", M, y + 24, 70, 40, { lines: 1, fixed: true }));
+      ops.push(txt("b" + k, t, "body", 30, "#2B343D", M + 90, y + 22, tw - 90, 60, { lines: 2, min: 20 }));
+    });
+    return ops;
+  };
+  L.stats = (s, deck, i) => {
+    const stats = lines(s.stats).slice(0, 4).map(l => { const [v, ...rest] = l.split("|"); return { v: (v || "").trim(), l: rest.join("|").trim() }; });
+    const n = Math.max(1, stats.length), gap = 70, tw = (W - M * 2 - gap * (n - 1)) / n, ty = 470;
+    const ops = [...lightFrame(deck, i), title(s.title, M, 160, 1600)];
+    stats.forEach((st, k) => {
+      const x = M + k * (tw + gap);
+      ops.push(rule(x, ty, tw, "#FDB82B", 4));
+      ops.push(txt("stat" + k, st.v, "headline", n > 3 ? 150 : 180, "#0070B9", x, ty + 50, tw, 200, { caps: true, lines: 1, min: 70 }));
+      ops.push(txt("label" + k, st.l, "eyebrow", 24, "#2B343D", x, ty + 270, tw, 110, { caps: true, lines: 3, min: 16 }));
+    });
+    return ops;
+  };
+  L.quote = (s, deck, i) => {
+    const th = dt(deck).dark;
     const q = (s.quote || "").replace(/^["\u201c]|["\u201d]$/g, "");
     return [
-      darkBg(th),
-      txt("mark", "\u201c", "headline", 360, "#FDB82B", M, 70, 300, 300, { lines: 1 }),
-      txt("quote", q ? q + "\u201d" : "", "subhead", 64, "#FFFFFF", M + 20, 330, 1450, 420, { lines: 6, min: 34 }),
-      shape(ctx => { ctx.fillStyle = "#FDB82B"; ctx.fillRect(M + 20, 790, 160, 12); }),
-      txt("attribution", s.attribution, "headline", 52, th.sub === "#FFFFFF" ? "#6EBCE9" : th.sub, M + 20, 830, 1300, 70, { caps: true, lines: 1 }),
-      logoOp("Reverse", "horizontal", M, H - 150, 56)
+      ...darkFrame(deck, th, i),
+      shape(ctx => {                                   // drawn quote mark
+        const h = 110, r = h * 0.26, x = M, y = 170; ctx.fillStyle = "#FDB82B";
+        [0, h * 0.78].forEach(dx => { const cx = x + dx + r, cy = y + h - r;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.quadraticCurveTo(cx - r, y + h * 0.12, cx + r * 0.9, y);
+          ctx.lineTo(cx + r * 1.05, y + h * 0.13); ctx.quadraticCurveTo(cx - r * 0.05, y + h * 0.3, cx + r * 0.2, cy - r * 0.6); ctx.closePath(); ctx.fill(); });
+      }),
+      txt("quote", q ? q + "\u201d" : "", "body", 64, "#FFFFFF", M, 340, 1500, 420, { lines: 5, min: 34 }),
+      txt("attribution", s.attribution, "headline", 44, "#FDB82B", M, 790, 1300, 60, { caps: true, lines: 1, min: 28 })
     ];
   };
-  L.closing = (s, deck) => {
-    const th = TGC.THEMES.slate;
+  L.closing = (s, deck, i) => {
+    const th = dt(deck).dark;
     const ops = [
-      shape(ctx => { R.paintBackground(ctx, W, H, th); R.bottomWave(ctx, W, H, 90); }),
-      logoOp("Reverse", "stacked", W / 2, 110, 250, "center"),
-      txt("title", s.title || "THANK YOU", "headline", 130, "#FFFFFF", 260, 420, W - 520, 150, { caps: true, lines: 1, align: "center", min: 70 }),
-      txt("subtitle", s.subtitle, "subhead", 40, "#6EBCE9", 260, 580, W - 520, 110, { lines: 2, align: "center", min: 26 }),
-      txt("contact", `${B.websiteDisplay}   |   ${B.phone}`, "subhead", 30, "#FDB82B", 260, 720, W - 520, 50, { lines: 1, align: "center", fixed: true })
+      shape(ctx => { R.paintBackground(ctx, W, H, th); ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillRect(M, 800, W - M * 2, 2); }),
+      logoOp("Reverse", "horizontal", M, 120, 60),
+      txt("title", s.title || "Thank You", "headline", 150, "#FFFFFF", M, 360, 1500, 170, { caps: true, lines: 1, min: 80 }),
+      txt("subtitle", s.subtitle, "body", 40, dt(deck).body, M, 545, 1400, 110, { lines: 2, min: 26 }),
+      txt("contact", `${B.websiteDisplay}   \u00b7   ${B.phone}`, "eyebrow", 24, "#FDB82B", M, 690, 1400, 36, { lines: 1, caps: true, fixed: true })
     ];
     const cw = (W - M * 2) / 4;
     B.offices.forEach((o, k) => {
-      ops.push(txt("office" + k, `${o.city.toUpperCase()}\n${o.lines.join("\n")}`, "body", 22, "#E6E7E8", M + k * cw, 860, cw - 30, 110, { lines: 3, align: "center", fixed: true, firstLineRole: "subhead" }));
+      ops.push(txt("office" + k, `${o.city.toUpperCase()}\n${o.lines.join("\n")}`, "body", 22, dt(deck).body, M + k * cw, 850, cw - 40, 110, { lines: 3, fixed: true, firstLineRole: "subhead" }));
     });
     return ops;
   };
@@ -231,7 +248,7 @@
       const s = deck.slides[i];
       const rep = await renderSlide(c, s, deck, i, { shapesOnly: true });
       const slide = pptx.addSlide();
-      slide.background = { data: c.toDataURL("image/png") };
+      slide.background = { data: c.toDataURL("image/jpeg", 0.9) };
       for (const op of rep.ops) {
         if (op.t === "image") {
           const im = R.assets[op.key]; if (!im) continue;
@@ -244,6 +261,7 @@
                            fontFace, fontSize: size, color: op.color.replace("#", ""), align: op.align, valign: op.valign === "middle" ? "middle" : op.valign,
                            margin: 0, bold: op.role === "headline" || op.role === "subhead", lineSpacingMultiple: op.role === "headline" ? 0.9 : op.role === "body" ? 1.15 : 1.05,
                            wrap: op.lines !== 1, isTextBox: true };
+          if (op.role === "eyebrow") { common.bold = true; common.charSpacing = Math.round(size * 0.16 * 10) / 10; }
           if (op.bullets) {
             const items = lines(op.text).map(t => ({ text: t, options: { bullet: { code: "25A0", indent: Math.round(size * 1.1) }, paraSpaceAfter: Math.round(size * 0.5), breakLine: true } }));
             slide.addText(items, common);
@@ -269,9 +287,9 @@
 
   function newDeck() {
     return {
-      title: "Quarterly Update", theme: "blueprint",
+      title: "Quarterly Update", theme: "slate",
       slides: [
-        { layout: "title", eyebrow: "THE GARRETT COMPANIES", title: "Quarterly Update", subtitle: "Relentless pursuit of excellence", presenter: "Presented by Your Name  |  Month 2027" },
+        { layout: "title", eyebrow: "THE GARRETT COMPANIES", title: "Quarterly Update", subtitle: "Relentless pursuit of excellence", presenter: "Your Name  \u00b7  Month 2027" },
         { layout: "section", number: "01", title: "Where We Stand", subtitle: "Portfolio, people, and progress" },
         { layout: "bullets", title: "Key Highlights", bullets: "First highlight goes here\nSecond highlight goes here\nThird highlight goes here" },
         { layout: "stats", title: "By the Numbers", stats: "20,000+ | Apartment homes delivered\n22 | States\n4 | Headquarters offices" },
@@ -280,5 +298,5 @@
     };
   }
 
-  TGC.DECK = { W, H, DECK_THEMES, L, build, renderSlide, exportPPTX, newDeck, lines };
+  TGC.DECK = { W, H, DECK_THEMES, DECK_ALIASES, L, build, renderSlide, exportPPTX, newDeck, lines };
 })();

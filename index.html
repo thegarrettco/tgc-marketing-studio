@@ -2,210 +2,212 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marketing Studio | The Garrett Companies</title>
-  <meta name="description" content="Self-service, on-brand marketing for every team at The Garrett Companies." />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TGC Marketing Studio</title>
   <link rel="icon" type="image/png" href="assets/logos/tgc-logomark-color.png" />
-  <link rel="apple-touch-icon" href="assets/logos/tgc-logomark-color.png" />
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/studio.css" />
 </head>
-<body>
-  <!-- Boot overlay (same pattern as the EG / Asset Management dashboards) -->
-  <div class="eg-loading-overlay" id="bootOverlay">
-    <div class="eg-loading-spinner-ring">
-      <svg class="eg-spin-ring" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="70" cy="70" r="62" stroke="rgba(255,255,255,0.18)" stroke-width="4"/>
-        <path d="M70 8 A62 62 0 0 1 132 70" stroke="#fdb82b" stroke-width="4" stroke-linecap="round"/>
-      </svg>
-      <div class="eg-inner-icon"><img src="assets/logos/tgc-logomark-white.png" alt=""></div>
-    </div>
-    <div class="eg-loading-label">Loading Marketing Studio&hellip;</div>
-  </div>
+<body data-route="home">
 
-  <header>
-    <h1>
-      <a href="#create" class="logo-link" aria-label="Marketing Studio home">
-        <img src="assets/logos/tgc-logo-horizontal-reverse.png" alt="The Garrett Companies" class="logo-desktop">
-        <img src="assets/logos/tgc-logomark-white.png" alt="The Garrett Companies" class="logo-mobile">
-      </a>
-    </h1>
-    <div class="dropdown-container">
-      <select id="viewSelector" aria-label="Workspace">
-        <option value="create">Create a Piece</option>
-        <option value="claude">Ask Claude</option>
-        <option value="brand">Brand Snapshot</option>
-        <option value="library">Asset Library</option>
-      </select>
-      <select id="formatSelector" aria-label="Format"></select>
-    </div>
+  <!-- Loading -->
+  <div class="boot" id="boot"><img src="assets/logos/tgc-logomark-white.png" alt="" /><span></span></div>
+
+  <!-- ============================================================ HEADER -->
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="TGC Marketing Studio home">
+      <img src="assets/logos/tgc-logo-horizontal-reverse.png" alt="The Garrett Companies" />
+      <img class="brand-mark" src="assets/logos/tgc-logomark-white.png" alt="" />
+      <span class="brand-sep"></span><span class="brand-app">Marketing Studio</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#home" data-nav="home">Create</a>
+      <a href="#brand" data-nav="brand">Brand Kit</a>
+      <a href="#assets" data-nav="assets">Assets</a>
+    </nav>
+    <button class="claude-pill" id="claudePill" type="button"><i></i><span>Claude</span></button>
   </header>
 
-  <div class="content">
-    <div class="project-header">
-      <h2 id="pageTitle">Marketing Studio</h2>
-      <h3 id="pageSub">Create a Piece</h3>
+  <!-- ============================================================== HOME -->
+  <main class="route" id="route-home">
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="kicker"><i></i>Marketing Studio</p>
+        <h1>What are we making today?</h1>
+        <p class="lede">Describe it in a sentence. Claude writes the copy and sets it in our brand system. You fine-tune it and download.</p>
+
+        <form class="composer" id="composer" autocomplete="off">
+          <textarea id="prompt" rows="3" placeholder="e.g. An Instagram post announcing that Agave Ranch is now leasing. Resort-style pool, one and two bedrooms, tours this weekend."></textarea>
+          <div class="composer-bar">
+            <div class="composer-opts">
+              <label class="opt"><span class="sr">Format</span>
+                <select id="promptFormat"></select>
+              </label>
+              <label class="opt photo-opt" id="promptPhotoBtn" title="Attach a photo for Claude to design around">
+                <input type="file" id="promptPhoto" accept="image/*" hidden />
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                <span id="promptPhotoLabel">Add photo</span>
+              </label>
+              <img class="photo-thumb" id="promptPhotoThumb" alt="" hidden />
+            </div>
+            <button class="send" id="promptGo" type="submit" aria-label="Create with Claude">
+              <span>Create</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </form>
+        <div class="suggest" id="suggest" aria-label="Example requests"></div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="resume" id="resume" hidden></div>
+      <div class="section-head">
+        <h2><i></i>Or start from a layout</h2>
+        <p>Every piece uses the same frame, type and color system, so your posts look like they belong together.</p>
+      </div>
+      <div class="starters" id="starters"></div>
+    </section>
+  </main>
+
+  <!-- ============================================================ EDITOR -->
+  <main class="route" id="route-edit" hidden>
+    <div class="toolbar">
+      <div class="tb-left">
+        <a class="tb-back" href="#home" aria-label="Back to start">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          New
+        </a>
+        <div class="tb-title"><b id="docTitle">Untitled</b><small id="docMeta"></small></div>
+      </div>
+      <div class="tb-right">
+        <div class="pop-wrap">
+          <button class="check-pill" id="checkPill" type="button" aria-expanded="false"><i></i><span>Checking…</span></button>
+          <div class="popover" id="checkPop" hidden>
+            <h4>Brand Check</h4>
+            <ul class="checks" id="checks"></ul>
+            <details class="passed"><summary id="passedSummary"></summary><ul class="checks" id="checksPassed"></ul></details>
+          </div>
+        </div>
+        <div class="pop-wrap">
+          <button class="btn gold" id="dlBtn" type="button" aria-expanded="false">
+            Download
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="popover menu" id="dlMenu" hidden></div>
+        </div>
+      </div>
     </div>
 
-    <!-- ============================== CREATE ============================== -->
-    <section class="view active" id="view-create" aria-label="Create a piece">
-      <div class="main-grid">
-        <div class="left-column">
-
-          <div class="financial-section">
-            <div class="card-header"><h4>Format</h4><div class="excel-card-badge">Step 1</div></div>
-            <div class="format-grid" id="formatGrid"></div>
-            <div id="contentTypeWrap">
-              <label class="section-label" for="contentType">Topic</label>
-              <select id="contentType" class="full"></select>
-              <p class="fld-hint" id="contentTypeHint"></p>
-            </div>
-          </div>
-
-          <div class="financial-section">
-            <div class="card-header"><h4>Layout &amp; Color</h4><div class="excel-card-badge">Step 2</div></div>
-            <div id="tplSection">
-              <span class="section-label">Layout</span>
-              <div class="tpl-grid" id="tplGrid"></div>
-            </div>
-            <span class="section-label">Color theme</span>
-            <div class="swatches" id="themeSwatches"></div>
-          </div>
-
-          <div class="financial-section" id="contentCard">
-            <div class="card-header">
-              <h4>Content</h4>
-              <div class="btn-row"><button class="btn small gold" id="draftWithClaude" hidden>Draft with Claude</button><div class="excel-card-badge">Step 3</div></div>
-            </div>
-            <div id="draftBox" class="notice" style="margin-bottom:1.25rem" hidden>
-              <label class="fld-label" for="draftPrompt" style="margin-bottom:.5rem">What is this piece about?</label>
-              <textarea id="draftPrompt" placeholder="Include the facts: names, dates, places, numbers. e.g. Congratulate Maria Lopez, our new Director of Safety in Denver."></textarea>
-              <div class="btn-row" style="margin-top:.75rem"><button class="btn small gold" id="draftGo">Write it</button><button class="btn small ghost" id="draftCancel">Cancel</button><span class="fld-hint" id="draftStatus" style="margin:0"></span></div>
-            </div>
-            <div id="fieldsWrap"></div>
-            <div id="photoWrap"></div>
-            <div id="iconWrap"></div>
-            <div id="toggleWrap"></div>
-          </div>
-
-          <div class="financial-section" id="captionCard">
-            <div class="card-header"><h4>Caption</h4><div class="excel-card-badge">Step 4</div></div>
-            <p class="hint">The text that goes with your post. Emoji are fine here, just not on the graphic.</p>
-            <div class="fld">
-              <label class="fld-label" for="caption">Caption</label>
-              <textarea id="caption" rows="5" placeholder="Write the caption that goes with your post."></textarea>
-            </div>
-            <div class="fld">
-              <label class="fld-label" for="hashtags">Hashtags</label>
-              <input type="text" id="hashtags" placeholder="#TheGarrettCompanies" />
-            </div>
-            <div class="caption-tools"><span id="captionCount"></span><button class="btn small" id="copyCaption">Copy caption &amp; hashtags</button></div>
-          </div>
-
-          <div class="financial-section">
-            <div class="card-header"><h4>Before You Post</h4></div>
-            <div class="checklist" style="margin:0;padding:0;border:0">
-              <label><input type="checkbox"> Names, dates, numbers and details are correct</label>
-              <label><input type="checkbox"> I have permission to use the photo</label>
-              <label><input type="checkbox"> Marketing has approved it (required for external or paid pieces)</label>
-            </div>
+    <div class="workspace">
+      <section class="stage" id="stage" aria-label="Preview">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="preview" aria-label="Design preview"></canvas>
+          <div class="stage-busy" id="stageBusy" hidden>
+            <div class="ring"></div>
+            <b id="busyText">Claude is designing…</b>
+            <small>Writing the copy and choosing a layout</small>
+            <button class="btn ghost small light" id="busyStop" type="button">Stop</button>
           </div>
         </div>
+        <div class="filmstrip" id="filmstrip" hidden></div>
+        <p class="stage-meta" id="stageMeta"></p>
+      </section>
 
-        <div class="right-column">
-          <div class="financial-section sticky-col" id="previewCard">
-            <div class="card-header"><h4>Preview</h4><div class="excel-card-badge" id="sizeBadge"></div></div>
-            <div class="stage"><canvas id="preview" width="1080" height="1080" aria-label="Preview of your design"></canvas></div>
-            <div class="slide-strip" id="slideStrip" hidden></div>
-            <div class="stage-meta"><span id="sizeMeta"></span><span id="fontMeta"></span></div>
+      <aside class="panel" aria-label="Editor">
+        <div class="tabs" role="tablist">
+          <button role="tab" data-tab="claude" aria-selected="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor"/></svg>Claude</button>
+          <button role="tab" data-tab="content" aria-selected="false">Content</button>
+          <button role="tab" data-tab="design" aria-selected="false">Design</button>
+        </div>
 
-            <div class="card-header" style="margin:1.4rem 0 .8rem;padding-top:1.2rem;border-top:1px solid rgba(0,0,0,.08)">
-              <h4 style="font-size:1.1rem">Brand Check</h4><div class="excel-card-badge is-ok" id="checkSummary">On brand</div>
-            </div>
-            <ul class="checks" id="checks"></ul>
-            <details class="fld-hint" id="passedWrap" style="margin-top:.6rem"><summary style="cursor:pointer" id="passedSummary"></summary><ul class="checks" id="checksPassed" style="margin-top:.6rem"></ul></details>
+        <!-- Claude -->
+        <div class="tabpanel" id="tab-claude">
+          <div class="chat" id="chat"></div>
+          <div class="quick" id="quick"></div>
+          <form class="chat-input" id="chatForm" autocomplete="off">
+            <textarea id="chatText" rows="2" placeholder="Ask for a change… “shorter headline”, “try the blue”, “make a story version”"></textarea>
+            <button class="send small" type="submit" aria-label="Send">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </form>
+        </div>
 
-            <div class="export-row" id="exportRow" style="margin-top:1.25rem"></div>
+        <!-- Content -->
+        <div class="tabpanel" id="tab-content" hidden>
+          <div id="fields"></div>
+          <div id="photoBox"></div>
+          <div id="captionBox"></div>
+        </div>
+
+        <!-- Design -->
+        <div class="tabpanel" id="tab-design" hidden>
+          <div class="group">
+            <h5>Format</h5>
+            <div class="formats" id="formats"></div>
+          </div>
+          <div class="group" id="layoutGroup">
+            <h5>Layout</h5>
+            <div class="layouts" id="layouts"></div>
+          </div>
+          <div class="group">
+            <h5>Color</h5>
+            <div class="themes" id="themes"></div>
+          </div>
+          <div class="group" id="optionsGroup">
+            <h5>Footer</h5>
+            <div id="toggles"></div>
+          </div>
+          <div class="group" id="typeGroup">
+            <h5>What is it for?</h5>
+            <select id="contentType" class="full"></select>
+            <p class="hint" id="contentHint"></p>
           </div>
         </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ========================================================= BRAND KIT -->
+  <main class="route" id="route-brand" hidden>
+    <section class="page-head wrap">
+      <p class="kicker dark"><i></i>Brand Kit</p>
+      <h1>The Garrett Companies</h1>
+      <p class="lede">The essentials in one place. The Studio applies all of this for you; this page is for reference.</p>
+      <div class="page-actions"><button class="btn ghost" id="printKit" type="button">Print / Save as PDF</button></div>
+    </section>
+    <div class="wrap kit" id="kit"></div>
+  </main>
+
+  <!-- ============================================================ ASSETS -->
+  <main class="route" id="route-assets" hidden>
+    <section class="page-head wrap">
+      <p class="kicker dark"><i></i>Assets</p>
+      <h1>Approved files</h1>
+      <p class="lede">Logos and marks cleared for use. Vector originals, licensed fonts and affiliate logos live in SharePoint.</p>
+    </section>
+    <div class="wrap kit" id="assets"></div>
+  </main>
+
+  <!-- ============================================== COPY / PASTE MODAL -->
+  <div class="modal" id="pasteModal" hidden role="dialog" aria-modal="true" aria-labelledby="pasteTitle">
+    <div class="modal-card">
+      <button class="modal-x" type="button" data-close aria-label="Close">×</button>
+      <p class="kicker dark"><i></i>Claude</p>
+      <h3 id="pasteTitle">Use Claude.ai for this one</h3>
+      <p class="hint">The Studio isn't connected to Claude directly yet (see the README). It takes three steps instead:</p>
+      <ol class="steps">
+        <li><b>Copy the prompt.</b> We've built it with all the brand rules. <button class="btn small" id="copyPrompt" type="button">Copy prompt</button> <span class="ok" id="copyOk" hidden>Copied</span></li>
+        <li><b>Paste it into a new chat</b> at <a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a>.</li>
+        <li><b>Paste Claude's reply here</b> and we'll build it.
+          <textarea id="pasteReply" rows="5" placeholder='Paste the whole reply. It starts with {"tool": …'></textarea></li>
+      </ol>
+      <div class="modal-actions">
+        <span class="err" id="pasteErr"></span>
+        <button class="btn gold" id="pasteBuild" type="button">Build it</button>
       </div>
-    </section>
-
-    <!-- ============================== CLAUDE ============================== -->
-    <section class="view" id="view-claude" aria-label="Ask Claude">
-      <div class="main-grid">
-        <div class="left-column">
-          <div class="financial-section">
-            <div class="card-header"><h4>Describe What You Need</h4><div class="excel-card-badge" id="claudeBadge"></div></div>
-            <p class="hint">Say what it's for, who it's for, and the facts: names, dates, places, numbers. Claude picks a pre-approved layout and writes on-voice copy. It can't break the brand rules.</p>
-            <textarea id="aiPrompt" class="prompt-area" placeholder="e.g. An Instagram post congratulating our Denver team on being named a Top Workplace by the Denver Post for the second year in a row."></textarea>
-            <div class="row2" style="margin-top:1rem">
-              <div><label class="fld-label" for="aiFormat">Format</label><select id="aiFormat" class="full"></select></div>
-              <div><label class="fld-label" for="aiAudience">Audience</label>
-                <select id="aiAudience" class="full">
-                  <option value="">Let Claude decide</option>
-                  <option>Internal employees</option><option>Future employees</option><option>Bankers / investors</option>
-                  <option>Third party vendors</option><option>Municipalities</option><option>Local communities</option>
-                  <option>Current renters</option><option>Prospective renters</option>
-                </select></div>
-            </div>
-            <div class="toggles"><label class="toggle"><input type="checkbox" id="aiHasPhoto"><span>I have a photo to use</span></label></div>
-            <button class="btn gold block" id="aiGo" style="margin-top:1.25rem">Create with Claude</button>
-            <span class="fld-hint" id="aiStatus"></span>
-            <span class="section-label" style="margin-top:1.5rem">Try an example</span>
-            <div class="chips" id="aiChips"></div>
-          </div>
-
-          <div class="financial-section" id="convoCard" hidden>
-            <div class="card-header"><h4>Conversation</h4><button class="btn small ghost" id="aiReset">Start over</button></div>
-            <div class="convo" id="convo"></div>
-            <div id="refineWrap" hidden style="margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid rgba(0,0,0,.08)">
-              <label class="fld-label" for="aiRefine">Ask for changes</label>
-              <textarea id="aiRefine" rows="2" placeholder="e.g. Make the headline punchier and switch to the slate theme."></textarea>
-              <div class="btn-row" style="margin-top:.75rem"><button class="btn gold" id="aiRefineGo">Update it</button></div>
-            </div>
-          </div>
-
-          <div class="financial-section" id="manualClaude" hidden>
-            <div class="card-header"><h4>Use Claude.ai Instead</h4><div class="excel-card-badge">No connection needed</div></div>
-            <div class="notice">Claude isn't connected to the Studio yet (an admin adds the Worker URL in <code>js/config.js</code>). You can still use it by copying and pasting.</div>
-            <div class="steps">
-              <div><div><b>Copy the prompt.</b> It includes the brand rules and your request.<div class="btn-row" style="margin-top:.6rem"><button class="btn dark small" id="copyPortable">Copy prompt</button></div></div></div>
-              <div><div><b>Paste it into Claude.ai</b> and send it.<div class="btn-row" style="margin-top:.6rem"><a class="btn small ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude.ai</a></div></div></div>
-              <div><div><b>Paste Claude's reply here.</b>
-                <textarea id="pasteReply" rows="4" style="margin-top:.6rem" placeholder='{"tool":"create_marketing_piece","input":{...}}'></textarea>
-                <div class="btn-row" style="margin-top:.6rem"><button class="btn gold small" id="importReply">Build it</button><span class="fld-hint" id="importStatus" style="margin:0"></span></div></div></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="right-column">
-          <div class="financial-section sticky-col">
-            <div class="card-header"><h4>Claude's Result</h4><div class="excel-card-badge" id="aiCheckSummary" hidden></div></div>
-            <div class="pending-wrap">
-              <div class="stage" id="aiStage"><div class="empty-state"><img src="assets/logos/tgc-logomark-color.png" alt="">Your design will appear here.</div></div>
-            </div>
-            <div class="slide-strip" id="aiStrip" hidden></div>
-            <div id="aiNotes" class="result-meta"></div>
-            <div class="btn-row" id="aiActions" style="margin-top:1rem" hidden>
-              <button class="btn" id="aiOpenBuilder">Fine-tune in the builder</button>
-            </div>
-            <div class="export-row" id="aiExportRow" style="margin-top:1rem"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================== BRAND =============================== -->
-    <section class="view" id="view-brand" aria-label="Brand snapshot">
-      <div class="snap-toolbar noprint"><button class="btn" id="printSnap">Print or save as PDF</button></div>
-      <div class="main-grid snap-grid" id="snap"></div>
-    </section>
-
-    <!-- ============================== LIBRARY ============================= -->
-    <section class="view" id="view-library" aria-label="Asset library">
-      <div class="main-grid" id="library"></div>
-    </section>
+    </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
