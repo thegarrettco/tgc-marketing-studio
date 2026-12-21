@@ -334,17 +334,25 @@
   }
   $("#composer").addEventListener("submit", e => {
     e.preventDefault();
+    if ($("#composer").classList.contains("busy")) return;
     const p = $("#prompt").value.trim(); if (!p) return $("#prompt").focus();
     const fmt = homeFormat;
-    resetChat();
-    if (pendingPhoto) { S.photo = pendingPhoto.data; S.photoName = pendingPhoto.name; S.crop = { zoom: 100, x: 50, y: 50 }; }
-    else { S.photo = null; S.photoName = ""; }
-    const text = requestText(p, fmt, !!pendingPhoto);
-    pendingPhoto = null; $("#promptPhotoThumb").hidden = true; $("#promptPhotoLabel").textContent = "Add photo"; $("#promptPhotoBtn").classList.remove("has"); $("#promptPhoto").value = "";
-    $("#prompt").value = ""; autoGrow($("#prompt"));
-    S.tab = "claude"; S.started = true;
-    askClaude(text, { fresh: true, display: p, format: fmt });
+    askClaude(requestText(p, fmt, !!pendingPhoto), { fresh: true, display: p, format: fmt, photo: pendingPhoto });
   });
+  function clearComposer() {
+    pendingPhoto = null; $("#promptPhotoThumb").hidden = true; $("#promptPhotoLabel").textContent = "Add photo"; $("#promptPhotoBtn").classList.remove("has"); $("#promptPhoto").value = "";
+    $("#prompt").value = ""; autoGrow($("#prompt")); $("#homeErr").hidden = true;
+  }
+  function homeBusy(on) {
+    $("#composer").classList.toggle("busy", on);
+    $("#prompt").readOnly = on;
+    $("#promptGo").querySelector("span").textContent = on ? "Designing…" : "Create";
+    $("#promptGo").disabled = on;
+    $("#homeStop").hidden = !on;
+    if (on) $("#homeErr").hidden = true;
+  }
+  function homeError(msg) { const el = $("#homeErr"); el.innerHTML = `<b>Claude couldn't make that.</b> ${esc(msg)}`; el.hidden = false; }
+  $("#homeStop").addEventListener("click", () => AIS.abort && AIS.abort.abort());
 
   /* ============================================================== EDITOR */
   function refreshEditor(rebuild) {
@@ -743,16 +751,27 @@
   }
   $("#busyStop").addEventListener("click", () => AIS.abort && AIS.abort.abort());
 
+  /* Turns network failures into something a person can act on. */
+  function friendlyError(e) {
+    if (e.name === "AbortError") return "Stopped.";
+    if (e instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(e.message || ""))
+      return `The Studio couldn't reach its Claude connection. In Cloudflare, open the Worker's Settings > Variables and make sure ALLOWED_ORIGINS includes ${location.origin} exactly (no page path, no trailing slash), then click Deploy.`;
+    return e.message || "Something went wrong. Try again.";
+  }
+  /* Fresh requests (from the start page) leave the current piece alone until
+     Claude returns a design; changes (from the editor) update it in place. */
   async function askClaude(userText, o) {
     o = o || {};
-    if (S.route !== "edit") { S.tab = "claude"; go("edit"); } else selectTab("claude");
+    const fresh = !!o.fresh;
+    if (!fresh) { if (S.route !== "edit") { S.tab = "claude"; go("edit"); } else selectTab("claude"); }
     if (!TGC.AI.connected()) {
       const req = o.refine ? `Here is the piece I'm working on: ${JSON.stringify(currentForClaude())}\n\nChange it: ${userText}` : userText;
-      pasteDisplay = o.display || userText.split("\n")[0];
+      pasteDisplay = o.display || userText.split("\n")[0]; pastePhoto = o.photo || null;
       return openPasteModal(req);
     }
-    say("me", o.display || userText.split("\n")[0]);
-    const prevLen = AIS.messages.length;
+    const display = o.display || userText.split("\n")[0];
+    if (!fresh) say("me", display);
+    const prev = AIS.messages.slice();
     if (o.refine && AIS.last) {
       AIS.messages.push({ role: "assistant", content: AIS.last.raw.content });
       AIS.messages.push({ role: "user", content: [
@@ -762,24 +781,35 @@
       AIS.messages = [{ role: "user", content: `Here is the piece I'm working on: ${JSON.stringify(currentForClaude())}\n\nChange it: ${userText}` }];
     } else AIS.messages = [{ role: "user", content: userText }];
     AIS.abort = new AbortController();
-    busy(true, o.refine ? "Claude is updating your design…" : "Claude is designing…");
+    if (fresh) homeBusy(true); else busy(true, "Claude is updating your design…");
     try {
-      const force = o.fresh && o.format ? (o.format === "presentation" ? "create_presentation" : "create_marketing_piece") : undefined;
+      const force = fresh && o.format ? (o.format === "presentation" ? "create_presentation" : "create_marketing_piece") : undefined;
       const r = await TGC.AI.call(AIS.messages, { signal: AIS.abort.signal, forceTool: force });
+      const hasPhoto = fresh ? !!o.photo : !!S.photo;
+      const res = TGC.AI.toStudio(r.tool, r.input, { hasPhoto, format: o.format && o.format !== "presentation" ? o.format : undefined });
+      if (fresh) {
+        const keepMsgs = AIS.messages;
+        resetChat(); AIS.messages = keepMsgs;
+        if (o.photo) { S.photo = o.photo.data; S.photoName = o.photo.name; } else { S.photo = null; S.photoName = ""; }
+        S.crop = { zoom: 100, x: 50, y: 50 }; S.housingManual = false; S.caption = ""; S.slide = 0;
+        if (res.kind === "deck") S.deck = { title: "", theme: "slate", slides: [] };
+      }
       AIS.last = r;
-      const res = TGC.AI.toStudio(r.tool, r.input, { hasPhoto: !!S.photo, format: o.format && o.format !== "presentation" ? o.format : undefined });
       const tip = res.kind === "piece" && res.needsPhoto && !S.photo ? `Add your photo in the Content tab.${res.photoDirection ? " Ideal shot: " + res.photoDirection : ""}` : "";
       applyResult(res);
+      if (fresh) { say("me", display); clearComposer(); }
       say("ai", res.notes || "Here's a first version. Edit anything in the Content tab, or ask me for changes.", { tip });
+      if (fresh) { S.tab = "claude"; go("edit"); }
     } catch (e) {
-      AIS.messages.length = prevLen;
-      say("ai", e.name === "AbortError" ? "Stopped." : e.message, { err: true });
+      AIS.messages = prev;
+      if (fresh) { if (e.name !== "AbortError") homeError(friendlyError(e)); }
+      else say("ai", friendlyError(e), { err: true });
     }
-    busy(false);
+    if (fresh) homeBusy(false); else busy(false);
   }
 
   /* copy / paste (no Worker) */
-  let pastePrompt = "", pasteDisplay = "";
+  let pastePrompt = "", pasteDisplay = "", pastePhoto = null;
   function openPasteModal(req) {
     pastePrompt = TGC.AI.portablePrompt(req);
     $("#pasteModal").hidden = false; $("#pasteErr").textContent = ""; $("#pasteReply").value = "";
@@ -793,7 +823,12 @@
       const { tool, input } = TGC.AI.parsePasted($("#pasteReply").value);
       const res = TGC.AI.toStudio(tool, input, { hasPhoto: !!S.photo });
       AIS.last = null; closeModal();
-      if (S.route !== "edit") { S.tab = "claude"; go("edit"); }
+      if (S.route !== "edit") {
+        resetChat();
+        if (pastePhoto) { S.photo = pastePhoto.data; S.photoName = pastePhoto.name; } else { S.photo = null; S.photoName = ""; }
+        S.crop = { zoom: 100, x: 50, y: 50 }; S.caption = ""; S.slide = 0; clearComposer();
+        S.tab = "claude"; go("edit");
+      }
       applyResult(res);
       if (pasteDisplay) say("me", pasteDisplay);
       say("ai", res.notes || "Built from your Claude.ai reply.");

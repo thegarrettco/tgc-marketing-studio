@@ -116,6 +116,11 @@ you're in ("Claude connected" or "Claude via Claude.ai").
 Check the connection at `https://<worker-url>/health`. The model defaults to `claude-sonnet-5-5`;
 change `CLAUDE_MODEL` in `wrangler.toml` to use another model.
 
+**Troubleshooting.** Open `https://<worker-url>/health`. It shows whether the API key is set
+(`apiKeySet`) and which sites are allowed (`allowedOrigins`). Your Studio's address, for example
+`https://your-org.github.io` with no page path, must be in that list. If a request fails, the Studio
+shows the reason under the prompt box.
+
 ### 3. Add the licensed brand fonts (recommended)
 See `assets/fonts/README.md`. Until then, the Studio uses close stand-ins: Barlow Condensed,
 Inter, Questrial, and Kaushan Script. Computers with the brand fonts installed use them

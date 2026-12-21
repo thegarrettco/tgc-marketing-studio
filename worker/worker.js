@@ -21,7 +21,9 @@ export default {
     const allowed = (env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
     const originOk = allowed.length === 0 || allowed.includes(origin);
     const cors = {
-      "Access-Control-Allow-Origin": originOk && origin ? origin : allowed[0] || "*",
+      // Echo the caller's origin so the browser can read our replies, including the
+      // "not allowed" message below. Disallowed sites are still refused (403).
+      "Access-Control-Allow-Origin": origin || "*",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "content-type, x-studio-access",
       "Access-Control-Max-Age": "86400",
@@ -31,9 +33,9 @@ export default {
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     const url = new URL(request.url);
-    if (url.pathname === "/health") return json({ ok: true, model: env.CLAUDE_MODEL || DEFAULT_MODEL });
+    if (url.pathname === "/health") return json({ ok: true, model: env.CLAUDE_MODEL || DEFAULT_MODEL, apiKeySet: !!env.ANTHROPIC_API_KEY, allowedOrigins: allowed.length ? allowed : "any" });
     if (url.pathname !== "/v1/messages" || request.method !== "POST") return json({ error: { message: "Not found" } }, 404);
-    if (!originOk) return json({ error: { message: "This site is not allowed to use the Studio's Claude connection." } }, 403);
+    if (!originOk) return json({ error: { message: `This site (${origin || "unknown"}) isn't allowed to use the Studio's Claude connection. In Cloudflare, add it to the Worker's ALLOWED_ORIGINS setting exactly as shown, then click Deploy.` } }, 403);
     if (env.STUDIO_ACCESS_CODE && request.headers.get("x-studio-access") !== env.STUDIO_ACCESS_CODE)
       return json({ error: { message: "Access code missing or incorrect." } }, 401);
     if (!env.ANTHROPIC_API_KEY) return json({ error: { message: "The Worker has no ANTHROPIC_API_KEY secret." } }, 500);
@@ -57,7 +59,9 @@ export default {
       tool_choice: body.tool_choice || { type: "any" }
     };
 
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+    let res;
+    try {
+      res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -65,7 +69,10 @@ export default {
         "anthropic-version": "2023-06-01"
       },
       body: JSON.stringify(payload)
-    });
+      });
+    } catch (e) {
+      return json({ error: { message: "The Worker couldn't reach Claude. Try again in a moment." } }, 502);
+    }
     const text = await res.text();
     return new Response(text, { status: res.status, headers: { ...cors, "content-type": "application/json" } });
   }
