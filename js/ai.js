@@ -33,7 +33,7 @@
 
     return `You are the brand copywriter and art director inside the TGC Marketing Studio, a self-service tool that anyone at The Garrett Companies (TGC) uses to make social posts, stories, flyers, screens, email banners, and PowerPoint decks.
 
-You do NOT draw or design freely. You choose from locked, pre-approved brand templates and write the words. The Studio renders your choices. Always respond by calling exactly one tool: create_marketing_piece for any single-page piece, or create_presentation for a slide deck / PowerPoint / presentation.
+You do NOT draw or design freely. You choose from locked, pre-approved brand templates and write the words. The Studio renders your choices. Always respond by calling exactly one tool, every time, with no questions first: create_marketing_piece for any single-page piece, or create_presentation for a slide deck / PowerPoint / presentation. If a detail is missing, use a [BRACKETED] placeholder rather than asking.
 
 ABOUT TGC
 ${B.facts.map(x => "- " + x).join("\n")}
@@ -227,18 +227,34 @@ When the user asks for changes, call the tool again with the complete updated pi
     return u.replace(/^(https?:\/\/[^/]+).*$/i, "$1");
   }
   function connected() { return !!(CFG.workerUrl && CFG.workerUrl.trim()); }
+  /* Newer Claude models think by default and don't accept forced tool use
+     (tool_choice "any" / "tool"), so we use "auto", offer only the tool we need
+     when the format is known, and nudge once if Claude answers in words. */
   async function call(messages, opts) {
     opts = opts || {};
     if (!connected()) throw new Error("Claude is not connected. Add your Worker URL to js/config.js.");
-    const body = { system: systemPrompt(), messages, tools: tools(), max_tokens: 4096,
-                   tool_choice: opts.forceTool ? { type: "tool", name: opts.forceTool } : { type: "any" } };
+    const all = tools();
+    const offered = opts.forceTool ? all.filter(t => t.name === opts.forceTool) : all;
     const headers = { "content-type": "application/json" };
     if (CFG.accessCode) headers["x-studio-access"] = CFG.accessCode;
-    const res = await fetch(workerBase() + "/v1/messages", { method: "POST", headers, body: JSON.stringify(body), signal: opts.signal });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error((data.error && (data.error.message || data.error)) || `Claude request failed (${res.status}).`);
-    const tu = (data.content || []).find(c => c.type === "tool_use");
-    if (!tu) throw new Error("Claude didn't return a design. Try rephrasing your request.");
+    const send = async msgs => {
+      const body = { system: systemPrompt(), messages: msgs, tools: offered, max_tokens: 8000, tool_choice: { type: "auto" } };
+      const res = await fetch(workerBase() + "/v1/messages", { method: "POST", headers, body: JSON.stringify(body), signal: opts.signal });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error((data.error && (data.error.message || data.error)) || `Claude request failed (${res.status}).`);
+      return data;
+    };
+    let data = await send(messages);
+    let tu = (data.content || []).find(c => c.type === "tool_use");
+    if (!tu) {
+      const said = (data.content || []).filter(c => c.type === "text").map(c => c.text).join(" ").trim();
+      data = await send(messages.concat([
+        { role: "assistant", content: data.content && data.content.length ? data.content : [{ type: "text", text: said || "…" }] },
+        { role: "user", content: `Please build it now by calling ${offered.length === 1 ? offered[0].name : "the right tool"}. Use [BRACKETED] placeholders for anything you'd need to ask me.` }
+      ]));
+      tu = (data.content || []).find(c => c.type === "tool_use");
+      if (!tu) throw new Error(said ? `Claude replied: "${said.slice(0, 220)}" Try adding that detail to your request.` : "Claude didn't return a design. Try rephrasing your request.");
+    }
     return { tool: tu.name, input: tu.input, id: tu.id, raw: data };
   }
 

@@ -56,7 +56,7 @@ export default {
       system: body.system,
       messages: body.messages,
       tools: body.tools,
-      tool_choice: body.tool_choice || { type: "any" }
+      tool_choice: body.tool_choice || { type: "auto" }
     };
 
     let res;
