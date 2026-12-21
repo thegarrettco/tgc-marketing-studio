@@ -45,12 +45,12 @@
   };
   const STARTERS = [
     { id: "general",     label: "Announcement",   sub: "News, updates, big moments",   ct: "general" },
-    { id: "multifamily", label: "Now leasing",    sub: "Community and leasing posts",  ct: "multifamily" },
-    { id: "spotlight",   label: "Team spotlight", sub: "People, promotions, welcomes", ct: "spotlight" },
-    { id: "recruiting",  label: "Now hiring",     sub: "Roles and reasons to join",    ct: "recruiting" },
+    { id: "multifamily", label: "Now Leasing",    sub: "Community and leasing posts",  ct: "multifamily" },
+    { id: "spotlight",   label: "Team Spotlight", sub: "People, promotions, welcomes", ct: "spotlight" },
+    { id: "recruiting",  label: "Now Hiring",     sub: "Roles and reasons to join",    ct: "recruiting" },
     { id: "event",       label: "Event",          sub: "Save the dates and invites",   ct: "event" },
-    { id: "award",       label: "Big number",     sub: "Awards, milestones, stats",    ct: "award" },
-    { id: "quote",       label: "Quote or value", sub: "Core values, testimonials",    ct: "whygarrett", template: "quote", theme: "white" },
+    { id: "award",       label: "Big Number",     sub: "Awards, milestones, stats",    ct: "award" },
+    { id: "quote",       label: "Quote or Value", sub: "Core values, testimonials",    ct: "whygarrett", template: "quote", theme: "white" },
     { id: "deck",        label: "Presentation",   sub: "Editable PowerPoint deck",     deck: true }
   ];
   const DEMO_FOR_STARTER = { general: "statement", multifamily: "photo", spotlight: "spotlight", recruiting: "points", event: "event", award: "stat", quote: "quote" };
@@ -129,9 +129,9 @@
       fr.readAsDataURL(file);
     });
   }
-  const SHORT = { "social-square": "Square post", "social-portrait": "Portrait post", "story": "Story", "landscape": "LinkedIn post",
-                  "flyer": "Flyer", "screen": "Screen 16:9", "email-header": "Email banner", "presentation": "PowerPoint" };
-  const dims = f => f.kind === "deck" ? "16:9 · editable" : f.inches ? `${f.inches[0]} × ${f.inches[1]} in` : `${f.w} × ${f.h}`;
+  const SHORT = { "social-square": "Square Post", "social-portrait": "Portrait Post", "story": "Story", "landscape": "LinkedIn Post",
+                  "flyer": "Flyer", "screen": "Screen 16:9", "email-header": "Email Banner", "presentation": "PowerPoint" };
+  const dims = f => f.kind === "deck" ? "16:9 · Editable" : f.inches ? `${f.inches[0]} × ${f.inches[1]} in` : `${f.w} × ${f.h}`;
 
   /* ============================================================== ROUTES */
   const ROUTES = { home: 1, edit: 1, work: 1, brand: 1, assets: 1 };
@@ -153,41 +153,41 @@
 
   /* ================================================================ HOME */
   const EXAMPLES = [
-    ["Now leasing post", "social-square", "Instagram post: Agave Ranch in Glendale, AZ is now leasing. Resort-style pool and clubhouse. Tours this weekend."],
+    ["Now Leasing Post", "social-square", "Instagram post: Agave Ranch in Glendale, AZ is now leasing. Resort-style pool and clubhouse. Tours this weekend."],
     ["Top Workplace", "social-square", "Instagram post: we were named a Top 50 Workplace in Colorado by the Denver Post for the second year in a row."],
-    ["Hiring story", "story", "Instagram story: Garrett Construction is hiring assistant superintendents in Denver and Nashville. Mention the 401(k) match and GarrettEDU."],
-    ["Pool party flyer", "flyer", "Flyer for a resident pool party at [Community Name], Friday June 12, 5:30 to 8 PM at the pool. RSVP at the leasing office."],
-    ["Team welcome", "landscape", "LinkedIn post welcoming Jon Badger as our new Director of Safety in Denver."],
-    ["All-hands deck", "presentation", "A 7-slide PowerPoint for our quarterly all-hands: wins, new projects, people, a core value, and what's next."]
+    ["Hiring Story", "story", "Instagram story: Garrett Construction is hiring assistant superintendents in Denver and Nashville. Mention the 401(k) match and GarrettEDU."],
+    ["Pool Party Flyer", "flyer", "Flyer for a resident pool party at [Community Name], Friday June 12, 5:30 to 8 PM at the pool. RSVP at the leasing office."],
+    ["Team Welcome", "landscape", "LinkedIn post welcoming Jon Badger as our new Director of Safety in Denver."],
+    ["All-Hands Deck", "presentation", "A 7-slide PowerPoint for our quarterly all-hands: wins, new projects, people, a core value, and what's next."]
   ];
   /* Mixed sizes shown before a format is chosen. */
   const MIXED = { general: "social-square", multifamily: "story", spotlight: "social-portrait", recruiting: "landscape",
                   event: "flyer", award: "screen", quote: "social-square", deck: "presentation" };
   /* Ready-made deck outlines for PowerPoint. */
   const DECK_KITS = [
-    { id: "update", label: "Company update", sub: "All-hands, quarterly or team updates", theme: "slate", deck: () => TGC.DECK.newDeck() },
-    { id: "project", label: "Project overview", sub: "A community or development at a glance", theme: "blue", deck: () => ({
+    { id: "update", label: "Company Update", sub: "All-hands, quarterly or team updates", theme: "slate", deck: () => TGC.DECK.newDeck() },
+    { id: "project", label: "Project Overview", sub: "A community or development at a glance", theme: "blue", deck: () => ({
       title: "[Project Name]", theme: "blue", slides: [
         { layout: "title", eyebrow: "Project overview", title: "[Project Name]", subtitle: "[City, State]", presenter: "[Your Name]  ·  [Month Year]" },
         { layout: "image", title: "The community", body: "[Two or three sentences on the location, design and residents it serves.]", bullets: "[Key amenity]\n[Key amenity]\n[Key amenity]" },
         { layout: "stats", title: "By the numbers", stats: "[000] | Apartment homes\n[00] | Acres\n[Q0 2027] | First deliveries" },
         { layout: "bullets", title: "Timeline", bullets: "[Milestone and date]\n[Milestone and date]\n[Milestone and date]\n[Milestone and date]" },
         { layout: "closing", title: "Thank you", subtitle: "Questions and next steps." }] }) },
-    { id: "culture", label: "Team & culture", sub: "Onboarding, recruiting, recognition", theme: "blue", deck: () => ({
+    { id: "culture", label: "Team & Culture", sub: "Onboarding, recruiting, recognition", theme: "blue", deck: () => ({
       title: "Who We Are", theme: "blue", slides: [
         { layout: "title", eyebrow: "The Garrett Companies", title: "Who we are", subtitle: "One integrated team with one mission.", presenter: "[Your Name]  ·  [Month Year]" },
         { layout: "quote", quote: "Good is never good enough. We relentlessly pursue excellence in all we do.", attribution: "Core value: Excellence" },
         { layout: "bullets", title: "What makes us different", bullets: "One integrated team, from development to management\nA culture built on ownership and accountability\nGarrettEDU and real room to grow" },
         { layout: "stats", title: "Our reach", stats: "20,000+ | Apartment homes delivered\n22 | States\n4 | Headquarters offices" },
         { layout: "closing", title: "Welcome to the team", subtitle: "We are just getting started." }] }) },
-    { id: "pitch", label: "Partner pitch", sub: "Investors, landowners, municipalities", theme: "slate", deck: () => ({
+    { id: "pitch", label: "Partner Pitch", sub: "Investors, landowners, municipalities", theme: "slate", deck: () => ({
       title: "Partnership Overview", theme: "slate", slides: [
         { layout: "title", eyebrow: "Partnership overview", title: "Building what's next together", subtitle: "[Partner or opportunity name]", presenter: "[Your Name]  ·  [Month Year]" },
         { layout: "stats", title: "Track record", stats: "20,000+ | Apartment homes delivered\n22 | States\n[0] | Active developments" },
         { layout: "bullets", title: "Why The Garrett Companies", bullets: "Vertically integrated: develop, build and manage\n[Proof point]\n[Proof point]" },
         { layout: "image", title: "[Featured community]", body: "[One or two sentences on a comparable project and its results.]" },
         { layout: "closing", title: "Let's talk", subtitle: "[Contact name, title and email]" }] }) },
-    { id: "blank", label: "Blank deck", sub: "A title and closing slide to build on", theme: "slate", deck: () => ({
+    { id: "blank", label: "Blank Deck", sub: "A title and closing slide to build on", theme: "slate", deck: () => ({
       title: "Presentation", theme: "slate", slides: [
         { layout: "title", eyebrow: "The Garrett Companies", title: "[Presentation title]", subtitle: "[Subtitle]", presenter: "[Your Name]  ·  [Month Year]" },
         { layout: "closing", title: "Thank you", subtitle: "" }] }) }
@@ -213,9 +213,9 @@
     if (!homeBuilt) {
       homeBuilt = true;
       $("#suggest").innerHTML = EXAMPLES.map(([l, f, t]) => `<button type="button" data-ex="${esc(t)}" data-exf="${f}">${esc(l)}</button>`).join("");
-      $("#fmtMenu").innerHTML = `<button type="button" role="menuitemradio" class="fm any" data-fmt=""><span class="fmt-ico">${fmtIcon("")}</span><span><b>Any format</b><small>Let Claude choose the best size</small></span></button>` +
+      $("#fmtMenu").innerHTML = `<button type="button" role="menuitemradio" class="fm any" data-fmt=""><span class="fmt-ico">${fmtIcon("")}</span><span><b>Any Format</b><small>Let Claude choose the best size</small></span></button>` +
         Object.entries(F).map(([k, f]) => `<button type="button" role="menuitemradio" class="fm" data-fmt="${k}"><span class="fmt-ico">${fmtIcon(k)}</span><span><b>${esc(SHORT[k])}</b><small>${esc(dims(f))}</small><small>${esc(f.desc)}</small></span></button>`).join("");
-      $("#sizeTabs").innerHTML = `<button type="button" role="tab" data-fmt="">All sizes</button>` +
+      $("#sizeTabs").innerHTML = `<button type="button" role="tab" data-fmt="">All Sizes</button>` +
         Object.keys(F).map(k => `<button type="button" role="tab" data-fmt="${k}"><span class="fmt-ico sm">${fmtIcon(k)}</span>${esc(SHORT[k])}</button>`).join("");
       setHomeFormat(homeFormat, true);
     }
@@ -225,13 +225,13 @@
     if (k === homeFormat && !force) return;
     homeFormat = k;
     $("#fmtIco").innerHTML = fmtIcon(k);
-    $("#fmtLabel").textContent = k ? SHORT[k] : "Any format";
+    $("#fmtLabel").textContent = k ? SHORT[k] : "Any Format";
     $("#fmtBtn").classList.toggle("set", !!k);
     $$("#fmtMenu [data-fmt]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.fmt === k)));
     $$("#sizeTabs [data-fmt]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.fmt === k)));
     $("#prompt").placeholder = PLACEHOLDERS[k] || PLACEHOLDERS[""];
     const f = F[k];
-    $("#startTitle").textContent = !k ? "Or start from a layout" : k === "presentation" ? "Start a PowerPoint" : `${SHORT[k]} layouts`;
+    $("#startTitle").textContent = !k ? "Or Start From a Layout" : k === "presentation" ? "Start a PowerPoint" : `${SHORT[k]} Layouts`;
     $("#startSub").textContent = !k ? "Every piece shares one frame, type and color system. Pick a size to see every layout at that size."
       : k === "presentation" ? "Ready-made outlines in the brand slide system. Every slide stays editable in PowerPoint."
       : `${dims(f)} · ${f.desc}. Every layout, sized and ready to fill in.`;
@@ -251,7 +251,7 @@
     grid.innerHTML = cards.map(c => {
       const f = F[c.format], ratio = `${f.w} / ${f.h}`;
       return `<button class="starter" type="button" data-start="${c.id}" data-format="${c.format}">
-        <span class="art" ${k ? `style="aspect-ratio:${ratio}"` : ""}><canvas data-art="${c.id}"></canvas>${!k ? `<span class="tag">${esc(SHORT[c.format])}</span>` : c.kit ? `<span class="tag">${c.kit.deck().slides.length} slides</span>` : ""}</span>
+        <span class="art" ${k ? `style="aspect-ratio:${ratio}"` : ""}><canvas data-art="${c.id}"></canvas>${!k ? `<span class="tag">${esc(SHORT[c.format])}</span>` : c.kit ? `<span class="tag">${c.kit.deck().slides.length} Slides</span>` : ""}</span>
         <span><b>${esc(c.label)}</b><small>${esc(c.sub)}</small></span></button>`;
     }).join("");
     drawStarters(cards, ++starterSeq);
@@ -311,7 +311,7 @@
     try {
       pendingPhoto = { data: await readPhoto(f, 3600), name: f.name };
       $("#promptPhotoThumb").src = pendingPhoto.data; $("#promptPhotoThumb").hidden = false;
-      $("#promptPhotoLabel").textContent = "Photo added"; $("#promptPhotoBtn").classList.add("has");
+      $("#promptPhotoLabel").textContent = "Photo Added"; $("#promptPhotoBtn").classList.add("has");
     } catch (err) { toast(err.message); }
   });
   function requestText(p, fmt, hasPhoto) {
@@ -326,7 +326,7 @@
     askClaude(requestText(p, fmt, !!pendingPhoto), { fresh: true, display: p, format: fmt, photo: pendingPhoto });
   });
   function clearComposer() {
-    pendingPhoto = null; $("#promptPhotoThumb").hidden = true; $("#promptPhotoLabel").textContent = "Add photo"; $("#promptPhotoBtn").classList.remove("has"); $("#promptPhoto").value = "";
+    pendingPhoto = null; $("#promptPhotoThumb").hidden = true; $("#promptPhotoLabel").textContent = "Add Photo"; $("#promptPhotoBtn").classList.remove("has"); $("#promptPhoto").value = "";
     $("#prompt").value = ""; autoGrow($("#prompt")); $("#homeErr").hidden = true;
   }
   function homeBusy(on) {
@@ -373,10 +373,10 @@
     buildPhotoBox(t.photo !== "none", t.photo === "required");
     const social = F[S.format].kind === "social";
     $("#captionBox").innerHTML = social ? `<p class="section-title">Caption</p>
-      <div class="field"><label class="field-label" for="caption"><span>Post caption</span><span class="count" id="capCount"></span></label>
+      <div class="field"><label class="field-label" for="caption"><span>Post Caption</span><span class="count" id="capCount"></span></label>
       <textarea id="caption" rows="5" placeholder="What goes under the post. Claude can write this for you.">${esc(S.caption)}</textarea></div>
       <div class="field"><label class="field-label" for="hashtags"><span>Hashtags</span></label><input type="text" id="hashtags" value="${esc(S.hashtags)}" /></div>
-      <button class="btn small" type="button" id="copyCaption">Copy caption + hashtags</button>` : "";
+      <button class="btn small" type="button" id="copyCaption">Copy Caption + Hashtags</button>` : "";
     if (social) capCount();
   }
   function capCount() { const c = $("#capCount"); if (c) c.textContent = `${(S.caption || "").length.toLocaleString()} / 2,200`; }
@@ -395,19 +395,19 @@
   const photoLabel = m => m ? (m.label || [m.subject, m.community].filter(Boolean).join(" · ")) : "";
   function photoBoxHTML(t, title, required) {
     const p = photoOf(t), cr = p.crop || { zoom: 100, x: 50, y: 50 };
-    const bankBtn = `<button class="btn small dark" type="button" data-bank="${t}">${p.src ? "Swap from photo bank" : "Photo bank"}</button>`;
-    return `<p class="section-title">${esc(title)}${required ? "" : " · optional"}</p>
+    const bankBtn = `<button class="btn small dark" type="button" data-bank="${t}">${p.src ? "Swap From Photo Bank" : "Photo Bank"}</button>`;
+    return `<p class="section-title">${esc(title)}${required ? "" : " · Optional"}</p>
       <div class="photo-actions">${bankBtn}<button class="btn small" type="button" data-upload="${t}">Upload</button><input type="file" accept="image/*" hidden data-file="${t}" /></div>
-      ${p.src ? `<div class="photo-row"><img src="${p.src}" alt=""><span>${esc(photoLabel(p.meta) || p.name || "Your photo")}</span><button class="btn small ghost" type="button" data-photo-remove="${t}">Remove</button></div>
+      ${p.src ? `<div class="photo-row"><img src="${p.src}" alt=""><span>${esc(photoLabel(p.meta) || p.name || "Your Photo")}</span><button class="btn small ghost" type="button" data-photo-remove="${t}">Remove</button></div>
       <div class="crop"><span>Zoom</span><input type="range" min="100" max="300" step="5" value="${cr.zoom}" data-crop="zoom" data-target="${t}">
-        <span>Left / right</span><input type="range" min="0" max="100" value="${cr.x}" data-crop="x" data-target="${t}">
-        <span>Up / down</span><input type="range" min="0" max="100" value="${cr.y}" data-crop="y" data-target="${t}"></div>`
+        <span>Left / Right</span><input type="range" min="0" max="100" value="${cr.x}" data-crop="x" data-target="${t}">
+        <span>Up / Down</span><input type="range" min="0" max="100" value="${cr.y}" data-crop="y" data-target="${t}"></div>`
       : `<div class="photo-drop-zone" data-drop="${t}">or drag a photo here</div>`}`;
   }
   function buildPhotoBox(show, required) {
     const box = $("#photoBox");
     if (!show) { box.innerHTML = ""; return; }
-    box.innerHTML = photoBoxHTML(isDeck() ? "slide" : "piece", isDeck() ? "Slide photo" : "Photo", required);
+    box.innerHTML = photoBoxHTML(isDeck() ? "slide" : "piece", isDeck() ? "Slide Photo" : "Photo", required);
   }
   async function setPhoto(file, target) {
     const t = target || (isDeck() ? "slide" : "piece");
@@ -439,20 +439,20 @@
     const s = S.deck.slides[S.slide];
     const lay = TGC.SLIDE_LAYOUTS[s.layout] || TGC.SLIDE_LAYOUTS.bullets;
     $("#fields").innerHTML = `
-      <div class="field"><label class="field-label" for="deckTitle"><span>Deck title</span><span class="count">In every footer</span></label>
+      <div class="field"><label class="field-label" for="deckTitle"><span>Deck Title</span><span class="count">In every footer</span></label>
         <input type="text" id="deckTitle" maxlength="60" value="${esc(S.deck.title)}" /></div>
-      <div class="cover-box">${photoBoxHTML("cover", "Cover photo", false)}<p class="hint">Shows softly behind the title, section, quote and closing slides.</p></div>
+      <div class="cover-box">${photoBoxHTML("cover", "Cover Photo", false)}<p class="hint">Shows softly behind the title, section, quote and closing slides.</p></div>
       <p class="section-title">Slide ${S.slide + 1} of ${S.deck.slides.length}</p>
       <div class="slide-tools">
-        <button class="btn small" type="button" data-slide="up" ${S.slide === 0 ? "disabled" : ""}>Move up</button>
-        <button class="btn small" type="button" data-slide="down" ${S.slide === S.deck.slides.length - 1 ? "disabled" : ""}>Move down</button>
+        <button class="btn small" type="button" data-slide="up" ${S.slide === 0 ? "disabled" : ""}>Move Up</button>
+        <button class="btn small" type="button" data-slide="down" ${S.slide === S.deck.slides.length - 1 ? "disabled" : ""}>Move Down</button>
         <button class="btn small" type="button" data-slide="dup">Duplicate</button>
         <button class="btn small" type="button" data-slide="del" ${S.deck.slides.length < 2 ? "disabled" : ""}>Delete</button>
       </div>
-      <div class="field"><label class="field-label" for="slideLayout"><span>Slide layout</span></label>
+      <div class="field"><label class="field-label" for="slideLayout"><span>Slide Layout</span></label>
         <select id="slideLayout" class="full">${Object.entries(TGC.SLIDE_LAYOUTS).map(([k, l]) => `<option value="${k}" ${k === s.layout ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select></div>
       ${lay.fields.map(k => fieldHTML(k, Object.assign({}, TGC.SLIDE_FIELDS[k], { hint: k === "stats" ? "One per line:  20,000+ | Apartment homes delivered" : k === "bullets" ? "One point per line." : "" }), s[k], "s-")).join("")}
-      <div class="field"><label class="field-label" for="slideNotes"><span>Speaker notes</span></label>
+      <div class="field"><label class="field-label" for="slideNotes"><span>Speaker Notes</span></label>
         <textarea id="slideNotes" rows="3" placeholder="Optional. Saved into PowerPoint's notes.">${esc(s.notes || "")}</textarea></div>`;
     buildPhotoBox(!!lay.photo, false);
     $("#captionBox").innerHTML = "";
@@ -522,7 +522,7 @@
       const req = CT[S.contentType].housing;
       $("#toggles").innerHTML = `
         <label class="toggle ${req ? "locked" : ""}"><input type="checkbox" id="tHousing" ${housingOn() ? "checked" : ""} ${req ? "disabled" : ""}>
-          <span>Fair housing marks${req ? '<span class="lock">Required</span>' : ""}<br><small class="hint">Equal Housing, pet friendly and accessible. Use on anything advertising housing.</small></span></label>
+          <span>Fair Housing Marks${req ? '<span class="lock">Required</span>' : ""}<br><small class="hint">Equal Housing, pet friendly and accessible. Use on anything advertising housing.</small></span></label>
         <label class="toggle"><input type="checkbox" id="tWeb" ${S.showWebsite ? "checked" : ""} ${housingOn() ? "disabled" : ""}><span>Show ${esc(B.websiteDisplay.toLowerCase())}</span></label>`;
       $("#contentType").innerHTML = Object.entries(CT).map(([k, c]) => `<option value="${k}" ${k === S.contentType ? "selected" : ""}>${esc(c.name)}</option>`).join("");
       $("#contentHint").textContent = CT[S.contentType].housing ? "Housing advertising: fair housing marks are added and locked on." : "Sets sensible defaults. It doesn't change your words.";
@@ -583,7 +583,7 @@
   const scheduleRender = debounce(renderNow, 120);
   const scheduleChecks = debounce(() => { if (!isDeck()) paintChecks(TGC.GUARD.checkPiece(spec(), lastReport)); }, 200);
   function titleOf(d) {
-    if (d.deck) return d.deck.title || "Untitled deck";
+    if (d.deck) return d.deck.title || "Untitled Deck";
     const used = TP[tplId(d.template)].fields, f = d.fields || {};
     for (const k of ["headline", "name", "statLabel", "quote"]) if (used.includes(k) && f[k]) return k === "quote" ? f[k].slice(0, 48) : f[k];
     return "Untitled";
@@ -592,7 +592,7 @@
   function paintTitle() {
     const t = isDeck() ? S.deck.title : pieceTitle();
     $("#docTitle").textContent = t || "Untitled";
-    $("#docMeta").textContent = isDeck() ? `PowerPoint · ${S.deck.slides.length} slides` : `${SHORT[S.format]} · ${TP[S.template].name} · ${TH[S.theme].name}`;
+    $("#docMeta").textContent = isDeck() ? `PowerPoint · ${S.deck.slides.length} Slides` : `${SHORT[S.format]} · ${TP[S.template].name} · ${TH[S.theme].name}`;
   }
 
   const work = document.createElement("canvas");
@@ -635,7 +635,7 @@
     $("#passedSummary").textContent = `${passed.length} rule${passed.length === 1 ? "" : "s"} applied automatically`;
     const s = TGC.GUARD.summarize(items), pill = $("#checkPill");
     pill.className = "check-pill " + (!s.ok ? "bad" : s.warns ? "warn" : "ok");
-    pill.querySelector("span").textContent = !s.ok ? `${s.fails} to fix` : s.warns ? `On brand · ${s.warns} note${s.warns > 1 ? "s" : ""}` : "On brand";
+    pill.querySelector("span").textContent = !s.ok ? `${s.fails} to Fix` : s.warns ? `On Brand · ${s.warns} Note${s.warns > 1 ? "s" : ""}` : "On Brand";
     buildDownloads(s.ok);
     return s;
   }
@@ -653,12 +653,12 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape") { $$(".popover").forEach(p => p.hidden = true); closeModal(); if (!$("#bankModal").hidden) closeBank(); } });
 
   /* ============================================================ EXPORTS */
-  const EXP = { png: ["PNG image", "Best for social and screens"], pdf: ["PDF", "Print-ready or easy to share"], pptx: ["PowerPoint", "Fully editable .pptx"] };
+  const EXP = { png: ["PNG Image", "Best for social and screens"], pdf: ["PDF", "Print-ready or easy to share"], pptx: ["PowerPoint", "Fully editable .pptx"] };
   function buildDownloads(ok) {
     const f = F[S.format], m = $("#dlMenu");
     m.innerHTML = (ok ? "" : `<p class="hint" style="padding:8px 12px 4px;margin:0">Fix the Brand Check items first.</p>`) +
       f.exports.map(k => `<button type="button" data-export="${k}" ${ok ? "" : "disabled"}>${EXP[k][0]}<small>${EXP[k][1]}</small></button>`).join("") +
-      (f.kind === "social" && S.caption ? `<hr><button type="button" data-copycap>Copy caption<small>Caption and hashtags to paste</small></button>` : "") +
+      (f.kind === "social" && S.caption ? `<hr><button type="button" data-copycap>Copy Caption<small>Caption and hashtags to paste</small></button>` : "") +
       (CFG.marketingEmail ? `<hr><button type="button" data-approve>Send to Marketing<small>Opens an approval email</small></button>` : "");
   }
   $("#dlMenu").addEventListener("click", async e => {
@@ -728,16 +728,16 @@
     const c = $("#chat");
     if (!AIS.chat.length) {
       c.innerHTML = TGC.AI.connected()
-        ? `<div class="chat-empty"><b>Ask Claude for changes</b>Shorter copy, a different layout, a story version, a caption. Claude keeps everything on brand.</div>`
-        : `<div class="claude-off"><b>Claude works through Claude.ai here</b>Ask for a change below and we'll hand you a ready-made prompt to paste into Claude.ai. To connect Claude directly, follow step 3 in the README.</div>`;
+        ? `<div class="chat-empty"><b>Ask Claude for Changes</b>Shorter copy, a different layout, a story version, a caption. Claude keeps everything on brand.</div>`
+        : `<div class="claude-off"><b>Claude Works Through Claude.ai Here</b>Ask for a change below and we'll hand you a ready-made prompt to paste into Claude.ai. To connect Claude directly, follow step 3 in the README.</div>`;
     } else c.innerHTML = AIS.chat.map(m => m.who === "me" ? `<div class="msg me">${esc(m.text)}</div>`
       : `<div class="msg ai ${m.err ? "err" : ""}"><div class="who">${SPARK}Claude</div>${esc(m.text)}${m.tip ? `<span class="tip">${esc(m.tip)}</span>` : ""}</div>`).join("");
     c.scrollTop = c.scrollHeight;
   }
   function say(who, text, extra) { AIS.chat.push(Object.assign({ who, text }, extra || {})); paintChat(); }
   function buildQuick() {
-    const q = isDeck() ? ["Tighten the bullets", "Add a slide on next steps", "Switch to Garrett Blue", "Write speaker notes"]
-      : ["Shorter", "Punchier headline", "Try another layout", S.format === "story" ? "Make a square post version" : "Make a story version", F[S.format].kind === "social" ? "Write the caption" : S.format === "flyer" ? "Make a social post version" : "Make it a flyer"];
+    const q = isDeck() ? ["Tighten the Bullets", "Add a Slide on Next Steps", "Switch to Garrett Blue", "Write Speaker Notes"]
+      : ["Shorter", "Punchier Headline", "Try Another Layout", S.format === "story" ? "Make a Square Post Version" : "Make a Story Version", F[S.format].kind === "social" ? "Write the Caption" : S.format === "flyer" ? "Make a Social Post Version" : "Make It a Flyer"];
     $("#quick").innerHTML = q.map(t => `<button type="button" data-quick="${esc(t)}">${esc(t)}</button>`).join("");
   }
   function quickAsk(t) { askClaude(t, { refine: true }); }
@@ -919,7 +919,7 @@
       return;
     }
     $("#bankSource").disabled = false;
-    $("#bankSource").innerHTML = `<option value="corporate">Corporate photography</option><optgroup label="Communities">` +
+    $("#bankSource").innerHTML = `<option value="corporate">Corporate Photography</option><optgroup label="Communities">` +
       st.communities.map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.area ? " · " + esc(c.area) : ""}</option>`).join("") + `</optgroup>`;
     BANK.source = guessCommunity() || BANK.source || "corporate";
     $("#bankSource").value = BANK.source;
@@ -937,7 +937,7 @@
         const d = await TGC.PHOTOS.corporate(BANK.query ? { q: BANK.query } : { folder: BANK.folder });
         photos = d.photos || []; folders = d.folders || [];
         const crumbs = BANK.query ? [] : (d.crumbs || []);
-        $("#bankCrumbs").innerHTML = BANK.query ? `Results for <b>${esc(BANK.query)}</b> · <button type="button" data-folder="">Browse folders</button>`
+        $("#bankCrumbs").innerHTML = BANK.query ? `Results for <b>${esc(BANK.query)}</b> · <button type="button" data-folder="">Browse Folders</button>`
           : `<button type="button" data-folder="">Photography</button>` + crumbs.map((c, i) => ` <span>/</span> ${i === crumbs.length - 1 ? `<b>${esc(c)}</b>` : esc(c)}`).join("");
       } else {
         const all = await TGC.PHOTOS.community(BANK.source);
@@ -1089,9 +1089,9 @@
         kind: data.deck ? "deck" : "piece", format: data.format, title: titleOf(data), data,
         thumb: changed || !prev || !prev.thumb ? await thumbFor(data) : prev.thumb });
       await DB.put(rec); lastSig = sig;
-      $("#saveState").textContent = " · Saved to My work";
+      $("#saveState").textContent = " · Saved to My Work";
       refreshWorkCount();
-    } catch (e) { console.warn("Couldn't save to My work", e); $("#saveState").textContent = " · Not saved"; }
+    } catch (e) { console.warn("Couldn't save to My Work", e); $("#saveState").textContent = " · Not saved"; }
   }
   async function allProjects() { if (!DB.ok) return []; try { return (await DB.all()).sort((a, b) => b.updated - a.updated); } catch (e) { return []; } }
   async function refreshWorkCount() {
@@ -1135,7 +1135,7 @@
     } catch (e) { toast(/Brand Check/.test(e.message) ? "This one has Brand Check items to fix. Open it to finish it." : "Download failed: " + e.message); }
     btn.disabled = false; btn.textContent = old;
   }
-  const WORK_TABS = [["", "All"], ["social", "Social posts"], ["story", "Stories"], ["flyer", "Flyers"], ["screen", "Screens & banners"], ["presentation", "Presentations"]];
+  const WORK_TABS = [["", "All"], ["social", "Social Posts"], ["story", "Stories"], ["flyer", "Flyers"], ["screen", "Screens & Banners"], ["presentation", "Presentations"]];
   const workGroup = fmt => ({ "social-square": "social", "social-portrait": "social", landscape: "social", story: "story", flyer: "flyer", screen: "screen", "email-header": "screen", presentation: "presentation" }[fmt] || "social");
   let workFilter = "", workQuery = "";
   function workCard(p, compact) {
@@ -1158,7 +1158,7 @@
     const list = all.filter(p => (!workFilter || workGroup(p.format) === workFilter) && (!q || (p.title || "").toLowerCase().includes(q) || JSON.stringify(p.data.fields || {}).toLowerCase().includes(q) || (p.data.deck && JSON.stringify(p.data.deck).toLowerCase().includes(q))));
     grid.innerHTML = list.length ? list.map(p => workCard(p)).join("")
       : all.length ? `<div class="work-empty"><b>Nothing matches.</b>Try another search or format.</div>`
-      : `<div class="work-empty"><b>Nothing here yet.</b>Everything you make is saved here automatically.<a class="btn gold" href="#home">Make something</a></div>`;
+      : `<div class="work-empty"><b>Nothing here yet.</b>Everything you make is saved here automatically.<a class="btn gold" href="#home">Make Something</a></div>`;
   }
   async function paintRecent() {
     const all = (await allProjects()).slice(0, 4), el = $("#recent");
@@ -1210,25 +1210,25 @@
     }).join("");
     $("#kit").innerHTML =
       sec("Logo", "Always use the supplied files. Full color on white; white everywhere else.", `<div class="grid g3">
-          ${logo(L.horizontalColor, "#fff", "Primary · full color")}
-          ${logo(L.horizontalReverse, "linear-gradient(150deg,#3A4652,#252E36)", "Reverse · on slate")}
-          ${logo(L.horizontalReverse, "linear-gradient(150deg,#0A7DC9,#00588F)", "Reverse · on blue")}</div>
+          ${logo(L.horizontalColor, "#fff", "Primary · Full Color")}
+          ${logo(L.horizontalReverse, "linear-gradient(150deg,#3A4652,#252E36)", "Reverse · On Slate")}
+          ${logo(L.horizontalReverse, "linear-gradient(150deg,#0A7DC9,#00588F)", "Reverse · On Blue")}</div>
         <div class="grid g2" style="margin-top:18px"><div class="card"><h3>Do</h3><ul class="rules">${B.logoRules.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>
         <div class="card"><h3>Don't</h3><ul class="rules no">${B.logoMisuse.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div></div>`) +
       sec("Color", "Slate, Garrett Blue and white carry almost everything. Gold is the accent: rules, labels, a single call to action. Click a color to copy its HEX.",
         `<div class="grid g4">${Object.values(C).map(c => `<button class="swatch-card" type="button" data-hex="${c.hex}"><div class="c" style="background:${c.hex}"></div><div class="t"><em>${esc(c.role)}</em><b>${esc(c.name)}</b>${c.hex} · RGB ${c.rgb}<br>CMYK ${c.cmyk} · ${esc(c.pms)}</div></button>`).join("")}</div>`) +
       sec("Type", "Condensed caps for headlines, a clean sans for everything else. The script accent is used rarely, and never in the Studio's templates.", fontRows) +
-      sec("The system", "Every Studio piece shares one frame: a gold rule and label at the top, the message anchored low, a hairline and the logo in the footer. One message per piece. Space is part of the design.",
+      sec("The System", "Every Studio piece shares one frame: a gold rule and label at the top, the message anchored low, a hairline and the logo in the footer. One message per piece. Space is part of the design.",
         `<div class="system" id="systemArt">${["statement|slate", "stat|blue", "event|white", "quote|slate"].map(x => `<figure><canvas data-sys="${x}"></canvas><figcaption><b>${esc(TP[x.split("|")[0]].name)}</b> · ${esc(TH[x.split("|")[1]].name)}</figcaption></figure>`).join("")}</div>`) +
       sec("Voice", "Confident and competitive, but humble and welcoming. Short, specific, plain.", `
-        <div class="grid g3"><div class="card"><h3>We are</h3><div class="chips">${B.voice.adjectives.map(a => `<span>${esc(a)}</span>`).join("")}</div></div>
-        <div class="card"><h3>We sound</h3><div class="chips gold">${B.voice.characteristics.map(a => `<span>${esc(a)}</span>`).join("")}</div></div>
-        <div class="card"><h3>We are not</h3><div class="chips no">${B.voice.notThis.map(a => `<span>${esc(a)}</span>`).join("")}</div></div></div>
+        <div class="grid g3"><div class="card"><h3>We Are</h3><div class="chips">${B.voice.adjectives.map(a => `<span>${esc(a)}</span>`).join("")}</div></div>
+        <div class="card"><h3>We Sound</h3><div class="chips gold">${B.voice.characteristics.map(a => `<span>${esc(a)}</span>`).join("")}</div></div>
+        <div class="card"><h3>We Are Not</h3><div class="chips no">${B.voice.notThis.map(a => `<span>${esc(a)}</span>`).join("")}</div></div></div>
         <p class="tagline">${esc(B.tagline)}</p>`) +
-      sec("Core values", "", `<div class="values">${B.values.map(v => `<div><b>${esc(v.name)}</b>${esc(v.text)}</div>`).join("")}</div>`) +
+      sec("Core Values", "", `<div class="values">${B.values.map(v => `<div><b>${esc(v.name)}</b>${esc(v.text)}</div>`).join("")}</div>`) +
       sec("Photography", "", `<table class="kv"><tr><th>Lifestyle</th><td>${esc(B.photography.lifestyle)}</td></tr><tr><th>Project</th><td>${esc(B.photography.project)}</td></tr></table>`) +
-      sec("Fair housing", B.housing.note + " The Studio adds them automatically to leasing and resident pieces.",
-        `<div class="grid g2">${logo(B.housing.black, "#fff", "On light backgrounds", false, "short")}${logo(B.housing.white, "linear-gradient(150deg,#3A4652,#252E36)", "On dark backgrounds", false, "short")}</div>`) +
+      sec("Fair Housing", B.housing.note + " The Studio adds them automatically to leasing and resident pieces.",
+        `<div class="grid g2">${logo(B.housing.black, "#fff", "On Light Backgrounds", false, "short")}${logo(B.housing.white, "linear-gradient(150deg,#3A4652,#252E36)", "On Dark Backgrounds", false, "short")}</div>`) +
       sec("Offices", "", `<table class="kv"><tr><th>Web</th><td>${esc(B.websiteDisplay.toLowerCase())}</td></tr><tr><th>Phone</th><td>${esc(B.phone)}</td></tr>${B.offices.map(o => `<tr><th>${esc(o.city)}</th><td>${esc(o.lines.join(", "))}</td></tr>`).join("")}</table>`);
     $$("[data-sys]").forEach(async c => { const [t, th] = c.dataset.sys.split("|"); await TGC.TPL.draw(c, { format: "social-portrait", template: t, theme: th, contentType: "general", fields: DEMO[t], showWebsite: true }, { scale: 0.4 }); });
   }
@@ -1242,14 +1242,14 @@
     const dk = "linear-gradient(150deg,#3A4652,#252E36)", bl = "linear-gradient(150deg,#0A7DC9,#00588F)";
     $("#assets").innerHTML =
       sec("Logos", "PNG files with transparent backgrounds.", `<div class="grid g3">${
-        tile(L.horizontalColor, "Horizontal · full color", "#fff") + tile(L.horizontalReverse, "Horizontal · white", dk) + tile(L.horizontalBW, "Horizontal · grayscale", "#fff") +
-        tile(L.stackedColor, "Stacked · full color", "#fff") + tile(L.stackedReverse, "Stacked · white", bl) + tile(L.stackedBW, "Stacked · grayscale", "#fff") +
-        tile(L.markColor, "Logo-mark · full color", "#fff") + tile(L.markWhite, "Logo-mark · white", dk)}</div>`) +
-      sec("Fair housing marks", "Equal Housing Opportunity, pet friendly and accessible. Required on anything advertising housing.",
-        `<div class="grid g2">${tile(B.housing.black, "Housing marks · black", "#fff") + tile(B.housing.white, "Housing marks · white", dk)}</div>`) +
+        tile(L.horizontalColor, "Horizontal · Full Color", "#fff") + tile(L.horizontalReverse, "Horizontal · White", dk) + tile(L.horizontalBW, "Horizontal · Grayscale", "#fff") +
+        tile(L.stackedColor, "Stacked · Full Color", "#fff") + tile(L.stackedReverse, "Stacked · White", bl) + tile(L.stackedBW, "Stacked · Grayscale", "#fff") +
+        tile(L.markColor, "Logo-Mark · Full Color", "#fff") + tile(L.markWhite, "Logo-Mark · White", dk)}</div>`) +
+      sec("Fair Housing Marks", "Equal Housing Opportunity, pet friendly and accessible. Required on anything advertising housing.",
+        `<div class="grid g2">${tile(B.housing.black, "Housing Marks · Black", "#fff") + tile(B.housing.white, "Housing Marks · White", dk)}</div>`) +
       sec("Textures", "Legacy brand textures, for print and environmental work.", `<div class="grid g4">${Object.values(B.textures).map(t => `<div class="tile"><div class="pv" style="background:#fff url(${t.src}) center/cover"></div><div class="meta"><span>${esc(t.name)}</span><a href="${t.src}" download>Download</a></div></div>`).join("")}</div>`) +
-      sec("Everything else", "Vector originals (EPS, AI, SVG, PDF), licensed fonts, affiliate logos and Teams backgrounds live in the Marketing SharePoint.",
-        `<a class="btn dark" href="${esc(CFG.brandFolderUrl || B.sharepointBranding || "#")}" target="_blank" rel="noopener">Open the Branding folder</a>`);
+      sec("Everything Else", "Vector originals (EPS, AI, SVG, PDF), licensed fonts, affiliate logos and Teams backgrounds live in the Marketing SharePoint.",
+        `<a class="btn dark" href="${esc(CFG.brandFolderUrl || B.sharepointBranding || "#")}" target="_blank" rel="noopener">Open the Branding Folder</a>`);
   }
 
   /* ================================================================ BOOT */
@@ -1266,7 +1266,7 @@
   async function boot() {
     restore();
     $("#claudePill").classList.toggle("on", TGC.AI.connected());
-    $("#claudePill").querySelector("span").textContent = TGC.AI.connected() ? "Claude connected" : "Claude via Claude.ai";
+    $("#claudePill").querySelector("span").textContent = TGC.AI.connected() ? "Claude Connected" : "Claude via Claude.ai";
     const t0 = Date.now();
     photosReady = TGC.PHOTOS.init().then(st => { if (S.route === "edit" && S.tab === "content") buildFields(); return st; });
     await TGC.R.preload();

@@ -40,7 +40,7 @@
   }
   const corporate = opts => getJSON("/photos/corporate?" + new URLSearchParams(Object.entries(opts || {}).filter(([, v]) => v)).toString());
 
-  /* Image bytes -> data URL, so the photo works offline in My work and in exports. */
+  /* Image bytes -> data URL, so the photo works offline in My Work and in exports. */
   const blobCache = new Map();
   async function imageBlob(id, size) {
     const key = size + ":" + id;

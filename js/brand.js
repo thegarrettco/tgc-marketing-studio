@@ -22,13 +22,13 @@ TGC.BRAND = {
   /* ---------------------------------------------------------------- COLORS */
   colors: {
     blue:     { name: "Garrett Blue",  hex: "#0070B9", rgb: "0-112-185",   cmyk: "91-53-0-0",   pms: "PMS 285C",  role: "Primary" },
-    slate:    { name: "Slate",         hex: "#333E48", rgb: "51-62-72",    cmyk: "78-64-53-44", pms: "PMS 432C",  role: "Primary dark" },
+    slate:    { name: "Slate",         hex: "#333E48", rgb: "51-62-72",    cmyk: "78-64-53-44", pms: "PMS 432C",  role: "Primary Dark" },
     gold:     { name: "Gold",          hex: "#FDB82B", rgb: "253-184-43",  cmyk: "0-31-93-0",   pms: "PMS 1235C", role: "Accent" },
     steel:    { name: "Steel Blue",    hex: "#7792A5", rgb: "119-146-165", cmyk: "57-35-27-1",  pms: "PMS 5425C", role: "Secondary" },
     sky:      { name: "Sky Blue",      hex: "#6EBCE9", rgb: "110-188-233", cmyk: "53-10-0-0",   pms: "PMS 297C",  role: "Secondary" },
-    charcoal: { name: "Charcoal",      hex: "#282828", rgb: "40-40-40",    cmyk: "71-65-64-68", pms: "PMS 4280C", role: "Neutral dark" },
+    charcoal: { name: "Charcoal",      hex: "#282828", rgb: "40-40-40",    cmyk: "71-65-64-68", pms: "PMS 4280C", role: "Neutral Dark" },
     yellow:   { name: "Bright Yellow", hex: "#F4C522", rgb: "244-197-34",  cmyk: "0-18-100-0",  pms: "PMS 7-8 C", role: "Accent" },
-    mist:     { name: "Mist Gray",     hex: "#E6E7E8", rgb: "230-231-232", cmyk: "0-0-0-10",    pms: "PMS 0",     role: "Neutral light" }
+    mist:     { name: "Mist Gray",     hex: "#E6E7E8", rgb: "230-231-232", cmyk: "0-0-0-10",    pms: "PMS 0",     role: "Neutral Light" }
   },
   white: "#FFFFFF",
 
@@ -81,10 +81,10 @@ TGC.BRAND = {
   },
 
   textures: {
-    blueprint:      { name: "Blueprint grid (blue)",        src: "assets/textures/blueprint-grid-blue.jpg" },
-    blueprintLines: { name: "Blueprint grid (transparent)", src: "assets/textures/blueprint-grid-transparent.png" },
+    blueprint:      { name: "Blueprint Grid (Blue)",        src: "assets/textures/blueprint-grid-blue.jpg" },
+    blueprintLines: { name: "Blueprint Grid (Transparent)", src: "assets/textures/blueprint-grid-transparent.png" },
     concrete:       { name: "Concrete",                     src: "assets/textures/concrete-1.jpg" },
-    concrete2:      { name: "Concrete (weathered)",         src: "assets/textures/concrete-2.jpg" }
+    concrete2:      { name: "Concrete (Weathered)",         src: "assets/textures/concrete-2.jpg" }
   },
 
 
@@ -170,14 +170,14 @@ TGC.THEME_ALIASES = { blueprint: "blue", concrete: "white", charcoal: "slate", p
    FORMATS — every size the Studio can produce.
 ---------------------------------------------------------------------------- */
 TGC.FORMATS = {
-  "social-square":   { name: "Social post (square)",   desc: "Instagram, Facebook, LinkedIn feed", w: 1080, h: 1080, exports: ["png", "pdf"], kind: "social" },
-  "social-portrait": { name: "Social post (portrait)", desc: "Instagram / Facebook 4:5 feed",     w: 1080, h: 1350, exports: ["png", "pdf"], kind: "social" },
-  "story":           { name: "Story / Reel cover",     desc: "Instagram & Facebook stories 9:16",  w: 1080, h: 1920, exports: ["png", "pdf"], kind: "social" },
-  "landscape":       { name: "LinkedIn / link post",   desc: "Landscape feed image 1.91:1",       w: 1200, h: 628,  exports: ["png", "pdf"], kind: "social" },
+  "social-square":   { name: "Social Post (Square)",   desc: "Instagram, Facebook, LinkedIn feed", w: 1080, h: 1080, exports: ["png", "pdf"], kind: "social" },
+  "social-portrait": { name: "Social Post (Portrait)", desc: "Instagram / Facebook 4:5 feed",     w: 1080, h: 1350, exports: ["png", "pdf"], kind: "social" },
+  "story":           { name: "Story / Reel Cover",     desc: "Instagram & Facebook stories 9:16",  w: 1080, h: 1920, exports: ["png", "pdf"], kind: "social" },
+  "landscape":       { name: "LinkedIn / Link Post",   desc: "Landscape feed image 1.91:1",       w: 1200, h: 628,  exports: ["png", "pdf"], kind: "social" },
   "flyer":           { name: "Flyer 8.5 x 11",         desc: "Print-ready letter flyer (300 dpi)", w: 2550, h: 3300, exports: ["pdf", "png"], kind: "print", inches: [8.5, 11] },
-  "screen":          { name: "Screen / signage 16:9",  desc: "TVs, Teams backgrounds, lobby screens", w: 1920, h: 1080, exports: ["png", "pdf"], kind: "screen" },
-  "email-header":    { name: "Email / web banner",     desc: "Email header or web banner 3:1",    w: 1800, h: 600,  exports: ["png"], kind: "screen" },
-  "presentation":    { name: "PowerPoint deck",        desc: "Editable 16:9 PowerPoint + PDF",     w: 1920, h: 1080, exports: ["pptx", "pdf"], kind: "deck" }
+  "screen":          { name: "Screen / Signage 16:9",  desc: "TVs, Teams backgrounds, lobby screens", w: 1920, h: 1080, exports: ["png", "pdf"], kind: "screen" },
+  "email-header":    { name: "Email / Web Banner",     desc: "Email header or web banner 3:1",    w: 1800, h: 600,  exports: ["png"], kind: "screen" },
+  "presentation":    { name: "PowerPoint Deck",        desc: "Editable 16:9 PowerPoint + PDF",     w: 1920, h: 1080, exports: ["pptx", "pdf"], kind: "deck" }
 };
 
 /* ----------------------------------------------------------------------------
@@ -185,18 +185,18 @@ TGC.FORMATS = {
    most common internal requests). housing:true forces the fair-housing marks.
 ---------------------------------------------------------------------------- */
 TGC.CONTENT_TYPES = {
-  "general":     { name: "General announcement",          template: "statement", theme: "slate", housing: false, eyebrows: ["ANNOUNCEMENT", "NEWS", "UPDATE"] },
-  "multifamily": { name: "Community / leasing highlight", template: "photo",     theme: "slate", housing: true,  eyebrows: ["NOW LEASING", "NOW OPEN", "COMING SOON"] },
-  "milestone":   { name: "Project milestone",             template: "photo",     theme: "slate", housing: false, eyebrows: ["GROUNDBREAKING", "TOPPING OUT", "NOW DELIVERING"] },
-  "award":       { name: "Award or recognition",          template: "stat",      theme: "slate", housing: false, eyebrows: ["AWARD", "RECOGNIZED", "TOP WORKPLACE"] },
-  "spotlight":   { name: "Team spotlight",                template: "spotlight", theme: "white", housing: false, eyebrows: ["TEAM SPOTLIGHT", "WELCOME TO THE TEAM", "PROMOTION"] },
-  "recruiting":  { name: "Hiring / benefits",             template: "points",    theme: "blue",  housing: false, eyebrows: ["NOW HIRING", "JOIN THE TEAM", "WHY GARRETT"] },
+  "general":     { name: "General Announcement",          template: "statement", theme: "slate", housing: false, eyebrows: ["ANNOUNCEMENT", "NEWS", "UPDATE"] },
+  "multifamily": { name: "Community / Leasing Highlight", template: "photo",     theme: "slate", housing: true,  eyebrows: ["NOW LEASING", "NOW OPEN", "COMING SOON"] },
+  "milestone":   { name: "Project Milestone",             template: "photo",     theme: "slate", housing: false, eyebrows: ["GROUNDBREAKING", "TOPPING OUT", "NOW DELIVERING"] },
+  "award":       { name: "Award or Recognition",          template: "stat",      theme: "slate", housing: false, eyebrows: ["AWARD", "RECOGNIZED", "TOP WORKPLACE"] },
+  "spotlight":   { name: "Team Spotlight",                template: "spotlight", theme: "white", housing: false, eyebrows: ["TEAM SPOTLIGHT", "WELCOME TO THE TEAM", "PROMOTION"] },
+  "recruiting":  { name: "Hiring / Benefits",             template: "points",    theme: "blue",  housing: false, eyebrows: ["NOW HIRING", "JOIN THE TEAM", "WHY GARRETT"] },
   "whygarrett":  { name: "Culture / Why Garrett",         template: "statement", theme: "blue",  housing: false, eyebrows: ["WHY GARRETT", "CULTURE", "ONE TEAM"] },
-  "event":       { name: "Company or community event",    template: "event",     theme: "blue",  housing: false, eyebrows: ["SAVE THE DATE", "YOU'RE INVITED", "JOIN US"] },
-  "resident":    { name: "Resident event / promotion",    template: "event",     theme: "white", housing: true,  eyebrows: ["RESIDENT EVENT", "LEASING SPECIAL"] },
-  "restaurant":  { name: "Restaurant / retail opening",   template: "framed",    theme: "white", housing: false, eyebrows: ["NOW OPEN", "GRAND OPENING"] },
-  "foundation":  { name: "Giving back",                   template: "framed",    theme: "white", housing: false, eyebrows: ["GIVING BACK", "COMMUNITY"] },
-  "investor":    { name: "Investor / partner update",     template: "stat",      theme: "white", housing: false, eyebrows: ["BY THE NUMBERS", "PORTFOLIO UPDATE"] }
+  "event":       { name: "Company or Community Event",    template: "event",     theme: "blue",  housing: false, eyebrows: ["SAVE THE DATE", "YOU'RE INVITED", "JOIN US"] },
+  "resident":    { name: "Resident Event / Promotion",    template: "event",     theme: "white", housing: true,  eyebrows: ["RESIDENT EVENT", "LEASING SPECIAL"] },
+  "restaurant":  { name: "Restaurant / Retail Opening",   template: "framed",    theme: "white", housing: false, eyebrows: ["NOW OPEN", "GRAND OPENING"] },
+  "foundation":  { name: "Giving Back",                   template: "framed",    theme: "white", housing: false, eyebrows: ["GIVING BACK", "COMMUNITY"] },
+  "investor":    { name: "Investor / Partner Update",     template: "stat",      theme: "white", housing: false, eyebrows: ["BY THE NUMBERS", "PORTFOLIO UPDATE"] }
 };
 
 /* ----------------------------------------------------------------------------
@@ -206,11 +206,11 @@ TGC.CONTENT_TYPES = {
 TGC.FIELDS = {
   eyebrow:    { label: "Label",            max: 28,  hint: "Small label at the top, e.g. NOW LEASING.", caps: true },
   headline:   { label: "Headline",         max: 40,  hint: "2 to 6 words land best.", caps: true, required: true },
-  body:       { label: "Supporting line",  max: 140, hint: "One short sentence.", multiline: true },
-  cta:        { label: "Call to action",   max: 32,  hint: "2 to 4 words, e.g. Apply today.", caps: true },
+  body:       { label: "Supporting Line",  max: 140, hint: "One short sentence.", multiline: true },
+  cta:        { label: "Call to Action",   max: 32,  hint: "2 to 4 words, e.g. Apply today.", caps: true },
   details:    { label: "Details",          max: 60,  hint: "Website, phone, or address." },
   statValue:  { label: "Number",           max: 8,   hint: "e.g. 20,000+, #1, 22", required: true },
-  statLabel:  { label: "What it means",    max: 44,  hint: "e.g. Apartment homes delivered", caps: true, required: true },
+  statLabel:  { label: "What It Means",    max: 44,  hint: "e.g. Apartment homes delivered", caps: true, required: true },
   name:       { label: "Name",             max: 30,  hint: "Full name.", caps: true, required: true },
   role:       { label: "Title",            max: 46,  hint: "Job title and office." },
   quote:      { label: "Quote",            max: 160, hint: "Short and real, in their words.", multiline: true },
@@ -239,17 +239,17 @@ TGC.TEMPLATE_ALIASES = { headline: "statement", "photo-split": "framed", list: "
 /* Slide layouts for PowerPoint decks. */
 TGC.SLIDE_LAYOUTS = {
   "title":    { name: "Title",           fields: ["eyebrow", "title", "subtitle", "presenter"] },
-  "section":  { name: "Section divider", fields: ["number", "title", "subtitle"] },
-  "bullets":  { name: "Title + bullets", fields: ["title", "bullets"] },
-  "image":    { name: "Image + text",    fields: ["title", "body", "bullets"], photo: true },
-  "stats":    { name: "Key numbers",     fields: ["title", "stats"] },
-  "quote":    { name: "Quote / value",   fields: ["quote", "attribution"] },
-  "closing":  { name: "Closing / contact", fields: ["title", "subtitle"] }
+  "section":  { name: "Section Divider", fields: ["number", "title", "subtitle"] },
+  "bullets":  { name: "Title + Bullets", fields: ["title", "bullets"] },
+  "image":    { name: "Image + Text",    fields: ["title", "body", "bullets"], photo: true },
+  "stats":    { name: "Key Numbers",     fields: ["title", "stats"] },
+  "quote":    { name: "Quote / Value",   fields: ["quote", "attribution"] },
+  "closing":  { name: "Closing / Contact", fields: ["title", "subtitle"] }
 };
 TGC.SLIDE_FIELDS = {
   eyebrow: { label: "Eyebrow", max: 32 }, title: { label: "Title", max: 48 }, subtitle: { label: "Subtitle", max: 90 },
-  presenter: { label: "Presenter / date", max: 60 }, number: { label: "Section number", max: 3 },
-  body: { label: "Body", max: 320, multiline: true }, bullets: { label: "Bullets (one per line)", max: 6, itemMax: 90, list: true },
-  stats: { label: "Stats (value | label, one per line)", max: 4, itemMax: 50, list: true },
+  presenter: { label: "Presenter / Date", max: 60 }, number: { label: "Section Number", max: 3 },
+  body: { label: "Body", max: 320, multiline: true }, bullets: { label: "Bullets", max: 6, itemMax: 90, list: true },
+  stats: { label: "Stats", max: 4, itemMax: 50, list: true },
   quote: { label: "Quote", max: 220, multiline: true }, attribution: { label: "Attribution", max: 60 }
 };

@@ -22,7 +22,7 @@
     </a>
     <nav class="nav" aria-label="Main">
       <a href="#home" data-nav="home">Create</a>
-      <a href="#work" data-nav="work">My work<span class="nav-count" id="workCount" hidden></span></a>
+      <a href="#work" data-nav="work">My Work<span class="nav-count" id="workCount" hidden></span></a>
       <a href="#brand" data-nav="brand">Brand Kit</a>
       <a href="#assets" data-nav="assets">Assets</a>
     </nav>
@@ -34,7 +34,7 @@
     <section class="hero">
       <div class="hero-inner">
         <p class="kicker"><i></i>Marketing Studio</p>
-        <h1>What are we making today?</h1>
+        <h1>What Are We Making Today?</h1>
         <p class="lede">Describe it in a sentence. Claude writes the copy and sets it in our brand system. You fine-tune it and download.</p>
 
         <form class="composer" id="composer" autocomplete="off">
@@ -44,7 +44,7 @@
               <div class="fmt-pick">
                 <button class="fmt-btn" id="fmtBtn" type="button" aria-haspopup="true" aria-expanded="false">
                   <span class="fmt-ico" id="fmtIco"></span>
-                  <span class="fmt-txt"><small>Format</small><b id="fmtLabel">Any format</b></span>
+                  <span class="fmt-txt"><small>Format</small><b id="fmtLabel">Any Format</b></span>
                   <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
                 <div class="fmt-menu" id="fmtMenu" role="menu" hidden></div>
@@ -52,7 +52,7 @@
               <label class="opt photo-opt" id="promptPhotoBtn" title="Attach a photo for Claude to design around">
                 <input type="file" id="promptPhoto" accept="image/*" hidden />
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-                <span id="promptPhotoLabel">Add photo</span>
+                <span id="promptPhotoLabel">Add Photo</span>
               </label>
               <img class="photo-thumb" id="promptPhotoThumb" alt="" hidden />
             </div>
@@ -70,12 +70,12 @@
 
     <section class="wrap">
       <div class="recent" id="recent" hidden>
-        <div class="recent-head"><h3>Pick up where you left off</h3><a href="#work">All my work <span aria-hidden="true">→</span></a></div>
+        <div class="recent-head"><h3>Pick Up Where You Left Off</h3><a href="#work">All My Work <span aria-hidden="true">→</span></a></div>
         <div class="recent-row" id="recentRow"></div>
       </div>
       <div class="section-head">
         <div>
-          <h2><i></i><span id="startTitle">Or start from a layout</span></h2>
+          <h2><i></i><span id="startTitle">Or Start From a Layout</span></h2>
           <p class="sh-sub" id="startSub"></p>
         </div>
         <div class="size-tabs" id="sizeTabs" role="tablist" aria-label="Show layouts for"></div>
@@ -174,7 +174,7 @@
             <div id="toggles"></div>
           </div>
           <div class="group" id="typeGroup">
-            <h5>What is it for?</h5>
+            <h5>What Is It For?</h5>
             <select id="contentType" class="full"></select>
             <p class="hint" id="contentHint"></p>
           </div>
@@ -186,11 +186,11 @@
   <!-- =========================================================== MY WORK -->
   <main class="route" id="route-work" hidden>
     <section class="page-head wrap">
-      <p class="kicker dark"><i></i>My work</p>
-      <h1>Everything you've made</h1>
+      <p class="kicker dark"><i></i>My Work</p>
+      <h1>Everything You've Made</h1>
       <p class="lede">Pieces save automatically as you work, photos included. Open one to edit it, make a copy for a new version, or download it again.</p>
       <div class="page-actions">
-        <button class="btn ghost" id="backupBtn" type="button">Back up</button>
+        <button class="btn ghost" id="backupBtn" type="button">Back Up</button>
         <label class="btn ghost" for="restoreInput">Restore</label>
         <input type="file" id="restoreInput" accept=".json,application/json" hidden />
       </div>
@@ -201,7 +201,7 @@
         <input type="search" id="workSearch" placeholder="Search your work" aria-label="Search your work" />
       </div>
       <div class="work-grid" id="workGrid"></div>
-      <p class="work-note" id="workNote">Saved in this browser on this computer. To move your work to another computer, use <b>Back up</b> here and <b>Restore</b> there. Clearing your browser data deletes it.</p>
+      <p class="work-note" id="workNote">Saved in this browser on this computer. To move your work to another computer, use <b>Back Up</b> here and <b>Restore</b> there. Clearing your browser data deletes it.</p>
     </div>
   </main>
 
@@ -220,7 +220,7 @@
   <main class="route" id="route-assets" hidden>
     <section class="page-head wrap">
       <p class="kicker dark"><i></i>Assets</p>
-      <h1>Approved files</h1>
+      <h1>Approved Files</h1>
       <p class="lede">Logos and marks cleared for use. Vector originals, licensed fonts and affiliate logos live in SharePoint.</p>
     </section>
     <div class="wrap kit" id="assets"></div>
@@ -231,17 +231,17 @@
     <div class="modal-card">
       <button class="modal-x" type="button" data-close aria-label="Close">×</button>
       <p class="kicker dark"><i></i>Claude</p>
-      <h3 id="pasteTitle">Use Claude.ai for this one</h3>
+      <h3 id="pasteTitle">Use Claude.ai for This One</h3>
       <p class="hint">The Studio isn't connected to Claude directly yet (see the README). It takes three steps instead:</p>
       <ol class="steps">
-        <li><b>Copy the prompt.</b> We've built it with all the brand rules. <button class="btn small" id="copyPrompt" type="button">Copy prompt</button> <span class="ok" id="copyOk" hidden>Copied</span></li>
+        <li><b>Copy the prompt.</b> We've built it with all the brand rules. <button class="btn small" id="copyPrompt" type="button">Copy Prompt</button> <span class="ok" id="copyOk" hidden>Copied</span></li>
         <li><b>Paste it into a new chat</b> at <a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a>.</li>
         <li><b>Paste Claude's reply here</b> and we'll build it.
           <textarea id="pasteReply" rows="5" placeholder='Paste the whole reply. It starts with {"tool": …'></textarea></li>
       </ol>
       <div class="modal-actions">
         <span class="err" id="pasteErr"></span>
-        <button class="btn gold" id="pasteBuild" type="button">Build it</button>
+        <button class="btn gold" id="pasteBuild" type="button">Build It</button>
       </div>
     </div>
   </div>
@@ -250,8 +250,8 @@
   <div class="modal" id="bankModal" hidden role="dialog" aria-modal="true" aria-labelledby="bankTitle">
     <div class="modal-card bank-card">
       <button class="modal-x" type="button" data-close aria-label="Close">×</button>
-      <p class="kicker dark"><i></i>Photo bank</p>
-      <h3 id="bankTitle">Choose a photo</h3>
+      <p class="kicker dark"><i></i>Photo Bank</p>
+      <h3 id="bankTitle">Choose a Photo</h3>
       <div class="bank-bar">
         <select id="bankSource" aria-label="Photo source"></select>
         <input type="search" id="bankSearch" placeholder="Search corporate photos (team, holiday, groundbreaking…)" aria-label="Search corporate photos" hidden />

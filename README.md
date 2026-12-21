@@ -11,7 +11,7 @@ design system built on the 2026 TGC Brand Book.
 |---|---|
 | **Create** (start page) | A single prompt: *"What are we making today?"* First pick a **Format** (square, portrait, story, LinkedIn, flyer, screen, email banner or PowerPoint), or leave it on *Any format* and let Claude choose. Then describe the piece, optionally attach a photo, and press **Create**. Claude writes the copy, picks the layout and color, and opens the editor. Below the prompt, the layout gallery follows the chosen format: *All sizes* shows a mix of real proportions, a social or print size shows every layout at that size, and **PowerPoint** shows ready-made deck outlines (Company update, Project overview, Team & culture, Partner pitch, Blank). The size tabs above the gallery and the Format picker stay in sync. |
 | **Editor** | The canvas on the left, three tabs on the right. **Claude:** a chat for changes ("shorter", "try the blue", "make a story version") with one-tap suggestions. **Content:** every text field, photo upload with crop, and the social caption. **Design:** format, layout, color, footer options. The toolbar shows the live **Brand Check** and a **Download** menu (PNG, PDF, PowerPoint, copy caption, send to Marketing). |
-| **My work** | Every piece saves automatically as people work, photos included. Search or filter by format, then **Open** to edit, **Download** to grab the file again, **Copy** to start a new version, or delete. The start page also shows the four most recent pieces. Work is stored in that browser on that computer (no sign-in, nothing sent anywhere); **Back up** and **Restore** move it between computers. |
+| **My Work** | Every piece saves automatically as people work, photos included. Search or filter by format, then **Open** to edit, **Download** to grab the file again, **Copy** to start a new version, or delete. The start page also shows the four most recent pieces. Work is stored in that browser on that computer (no sign-in, nothing sent anywhere); **Back up** and **Restore** move it between computers. |
 | **Photo bank** | Community and corporate photography straight from Marketing SharePoint. Ask Claude for "a post about Agave Ranch" and it picks the community and kind of shot (exterior, pool, amenities, interiors, lifestyle), and the Studio adds a matching Web Quality photo. Every layout takes a photo: Slate and Garrett Blue tint it behind the type, and White shows it as a clean band. Decks get a cover photo behind the title, section, quote and closing slides. Anyone can swap photos under **Content > Photo bank** (browse by community and category, or search corporate photography) or upload their own. Setup: see **IT-REQUEST.md**. |
 | **Brand Kit** | Logo do's and don'ts, palette (click to copy HEX), type, the design system, voice, core values, photography, fair housing, offices. Prints to PDF. |
 | **Assets** | Downloadable logos, fair-housing marks and textures, plus a link to the SharePoint Branding folder. |
@@ -74,7 +74,7 @@ js/deck.js              PowerPoint slide layouts and .pptx export
 js/guard.js             Brand Check rules
 js/ai.js                Claude: system prompt, tools, validation, copy/paste fallback
 js/photos.js            Photo bank client (communities, corporate, auto-pick)
-js/app.js               Start page, editor, My work, photo bank, Brand Kit, Assets, exports
+js/app.js               Start page, editor, My Work, photo bank, Brand Kit, Assets, exports
 assets/                 Logos, housing marks, textures (from SharePoint Branding), fonts folder
 vendor/                 jsPDF, PptxGenJS, OFL stand-in fonts (bundled, so there are no CDN dependencies)
 worker/                 Cloudflare Worker: Claude proxy + SharePoint photo bank
@@ -143,6 +143,11 @@ need them from SharePoint). Otherwise PowerPoint substitutes wider fonts and lon
 - `brandFolderUrl`: the SharePoint link shown on the Assets page.
 
 ## Extending it
+
+- **Interface wording:** labels, names, buttons, tabs, menu items and headings use **Title Case**
+  ("Portrait Post", "Pool Party Flyer", "Swap From Photo Bank"; small words like a, an, the, and,
+  or, for, to, of, in, on and by stay lowercase unless they come first). Descriptions, hints and
+  messages use sentence case. Design copy (headlines, labels on the pieces) is set by the templates.
 
 - **New post target or topic:** add an entry to `TGC.CONTENT_TYPES` in `brand.js`, and optionally
   add starter copy in `SAMPLES` in `app.js`.
