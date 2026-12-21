@@ -213,7 +213,7 @@
       homeBuilt = true;
       $("#suggest").innerHTML = EXAMPLES.map(([l, f, t]) => `<button type="button" data-ex="${esc(t)}" data-exf="${f}">${esc(l)}</button>`).join("");
       $("#fmtMenu").innerHTML = `<button type="button" role="menuitemradio" class="fm any" data-fmt=""><span class="fmt-ico">${fmtIcon("")}</span><span><b>Any format</b><small>Let Claude choose the best size</small></span></button>` +
-        Object.entries(F).map(([k, f]) => `<button type="button" role="menuitemradio" class="fm" data-fmt="${k}"><span class="fmt-ico">${fmtIcon(k)}</span><span><b>${esc(SHORT[k])}</b><small>${esc(dims(f))} · ${esc(f.desc)}</small></span></button>`).join("");
+        Object.entries(F).map(([k, f]) => `<button type="button" role="menuitemradio" class="fm" data-fmt="${k}"><span class="fmt-ico">${fmtIcon(k)}</span><span><b>${esc(SHORT[k])}</b><small>${esc(dims(f))}</small><small>${esc(f.desc)}</small></span></button>`).join("");
       $("#sizeTabs").innerHTML = `<button type="button" role="tab" data-fmt="">All sizes</button>` +
         Object.keys(F).map(k => `<button type="button" role="tab" data-fmt="${k}"><span class="fmt-ico sm">${fmtIcon(k)}</span>${esc(SHORT[k])}</button>`).join("");
       setHomeFormat(homeFormat, true);
