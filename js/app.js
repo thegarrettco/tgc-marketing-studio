@@ -152,41 +152,124 @@
 
   /* ================================================================ HOME */
   const EXAMPLES = [
-    ["Now leasing post", "Instagram post: Agave Ranch in Glendale, AZ is now leasing. Resort-style pool and clubhouse. Tours this weekend."],
-    ["Top Workplace", "Instagram post: we were named a Top 50 Workplace in Colorado by the Denver Post for the second year in a row."],
-    ["Hiring story", "Instagram story: Garrett Construction is hiring assistant superintendents in Denver and Nashville. Mention the 401(k) match and GarrettEDU."],
-    ["Pool party flyer", "Flyer for a resident pool party at [Community Name], Friday June 12, 5:30 to 8 PM at the pool. RSVP at the leasing office."],
-    ["Team welcome", "LinkedIn post welcoming Jon Badger as our new Director of Safety in Denver."],
-    ["All-hands deck", "A 7-slide PowerPoint for our quarterly all-hands: wins, new projects, people, a core value, and what's next."]
+    ["Now leasing post", "social-square", "Instagram post: Agave Ranch in Glendale, AZ is now leasing. Resort-style pool and clubhouse. Tours this weekend."],
+    ["Top Workplace", "social-square", "Instagram post: we were named a Top 50 Workplace in Colorado by the Denver Post for the second year in a row."],
+    ["Hiring story", "story", "Instagram story: Garrett Construction is hiring assistant superintendents in Denver and Nashville. Mention the 401(k) match and GarrettEDU."],
+    ["Pool party flyer", "flyer", "Flyer for a resident pool party at [Community Name], Friday June 12, 5:30 to 8 PM at the pool. RSVP at the leasing office."],
+    ["Team welcome", "landscape", "LinkedIn post welcoming Jon Badger as our new Director of Safety in Denver."],
+    ["All-hands deck", "presentation", "A 7-slide PowerPoint for our quarterly all-hands: wins, new projects, people, a core value, and what's next."]
   ];
-  let homeBuilt = false, pendingPhoto = null;
+  /* Mixed sizes shown before a format is chosen. */
+  const MIXED = { general: "social-square", multifamily: "story", spotlight: "social-portrait", recruiting: "landscape",
+                  event: "flyer", award: "screen", quote: "social-square", deck: "presentation" };
+  /* Ready-made deck outlines for PowerPoint. */
+  const DECK_KITS = [
+    { id: "update", label: "Company update", sub: "All-hands, quarterly or team updates", theme: "slate", deck: () => TGC.DECK.newDeck() },
+    { id: "project", label: "Project overview", sub: "A community or development at a glance", theme: "blue", deck: () => ({
+      title: "[Project Name]", theme: "blue", slides: [
+        { layout: "title", eyebrow: "Project overview", title: "[Project Name]", subtitle: "[City, State]", presenter: "[Your Name]  ·  [Month Year]" },
+        { layout: "image", title: "The community", body: "[Two or three sentences on the location, design and residents it serves.]", bullets: "[Key amenity]\n[Key amenity]\n[Key amenity]" },
+        { layout: "stats", title: "By the numbers", stats: "[000] | Apartment homes\n[00] | Acres\n[Q0 2027] | First deliveries" },
+        { layout: "bullets", title: "Timeline", bullets: "[Milestone and date]\n[Milestone and date]\n[Milestone and date]\n[Milestone and date]" },
+        { layout: "closing", title: "Thank you", subtitle: "Questions and next steps." }] }) },
+    { id: "culture", label: "Team & culture", sub: "Onboarding, recruiting, recognition", theme: "blue", deck: () => ({
+      title: "Who We Are", theme: "blue", slides: [
+        { layout: "title", eyebrow: "The Garrett Companies", title: "Who we are", subtitle: "One integrated team with one mission.", presenter: "[Your Name]  ·  [Month Year]" },
+        { layout: "quote", quote: "Good is never good enough. We relentlessly pursue excellence in all we do.", attribution: "Core value: Excellence" },
+        { layout: "bullets", title: "What makes us different", bullets: "One integrated team, from development to management\nA culture built on ownership and accountability\nGarrettEDU and real room to grow" },
+        { layout: "stats", title: "Our reach", stats: "20,000+ | Apartment homes delivered\n22 | States\n4 | Headquarters offices" },
+        { layout: "closing", title: "Welcome to the team", subtitle: "We are just getting started." }] }) },
+    { id: "pitch", label: "Partner pitch", sub: "Investors, landowners, municipalities", theme: "slate", deck: () => ({
+      title: "Partnership Overview", theme: "slate", slides: [
+        { layout: "title", eyebrow: "Partnership overview", title: "Building what's next together", subtitle: "[Partner or opportunity name]", presenter: "[Your Name]  ·  [Month Year]" },
+        { layout: "stats", title: "Track record", stats: "20,000+ | Apartment homes delivered\n22 | States\n[0] | Active developments" },
+        { layout: "bullets", title: "Why The Garrett Companies", bullets: "Vertically integrated: develop, build and manage\n[Proof point]\n[Proof point]" },
+        { layout: "image", title: "[Featured community]", body: "[One or two sentences on a comparable project and its results.]" },
+        { layout: "closing", title: "Let's talk", subtitle: "[Contact name, title and email]" }] }) },
+    { id: "blank", label: "Blank deck", sub: "A title and closing slide to build on", theme: "slate", deck: () => ({
+      title: "Presentation", theme: "slate", slides: [
+        { layout: "title", eyebrow: "The Garrett Companies", title: "[Presentation title]", subtitle: "[Subtitle]", presenter: "[Your Name]  ·  [Month Year]" },
+        { layout: "closing", title: "Thank you", subtitle: "" }] }) }
+  ];
+  const PLACEHOLDERS = {
+    "": "e.g. An Instagram post announcing that Agave Ranch is now leasing. Resort-style pool, one and two bedrooms, tours this weekend.",
+    "social-square": "e.g. An Instagram post: we were named a Top 50 Workplace in Colorado for the second year in a row.",
+    "social-portrait": "e.g. A portrait post welcoming Jon Badger as our new Director of Safety in Denver.",
+    "story": "e.g. A story: Garrett Construction is hiring assistant superintendents in Denver and Nashville.",
+    "landscape": "e.g. A LinkedIn post celebrating the groundbreaking of our newest community in Nashville.",
+    "flyer": "e.g. A flyer for a resident pool party Friday, June 12, 5:30 to 8 PM. RSVP at the leasing office.",
+    "screen": "e.g. A lobby screen welcoming visitors to our Greenwood headquarters.",
+    "email-header": "e.g. An email banner for our year-end newsletter.",
+    "presentation": "e.g. A 7-slide deck for our quarterly all-hands: wins, new projects, people, a core value, and what's next."
+  };
+  const fmtIcon = k => {
+    if (!k) return `<i class="any"></i>`;
+    const f = F[k], r = f.w / f.h, w = r >= 1 ? 22 : Math.round(22 * r), h = r >= 1 ? Math.max(8, Math.round(22 / r)) : 22;
+    return `<i style="width:${w}px;height:${h}px"></i>`;
+  };
+  let homeBuilt = false, pendingPhoto = null, homeFormat = "";
   function buildHome() {
-    $("#promptFormat").innerHTML = `<option value="">Any format</option>` + Object.entries(F).map(([k]) => `<option value="${k}">${esc(SHORT[k])}</option>`).join("");
     if (!homeBuilt) {
       homeBuilt = true;
-      $("#suggest").innerHTML = EXAMPLES.map(([l, t]) => `<button type="button" data-ex="${esc(t)}">${esc(l)}</button>`).join("");
-      $("#starters").innerHTML = STARTERS.map(s => `<button class="starter" type="button" data-start="${s.id}"><span class="art"><canvas data-art="${s.id}"></canvas></span><span><b>${esc(s.label)}</b><small>${esc(s.sub)}</small></span></button>`).join("");
-      drawStarters();
+      $("#suggest").innerHTML = EXAMPLES.map(([l, f, t]) => `<button type="button" data-ex="${esc(t)}" data-exf="${f}">${esc(l)}</button>`).join("");
+      $("#fmtMenu").innerHTML = `<button type="button" role="menuitemradio" class="fm any" data-fmt=""><span class="fmt-ico">${fmtIcon("")}</span><span><b>Any format</b><small>Let Claude choose the best size</small></span></button>` +
+        Object.entries(F).map(([k, f]) => `<button type="button" role="menuitemradio" class="fm" data-fmt="${k}"><span class="fmt-ico">${fmtIcon(k)}</span><span><b>${esc(SHORT[k])}</b><small>${esc(dims(f))} · ${esc(f.desc)}</small></span></button>`).join("");
+      $("#sizeTabs").innerHTML = `<button type="button" role="tab" data-fmt="">All sizes</button>` +
+        Object.keys(F).map(k => `<button type="button" role="tab" data-fmt="${k}"><span class="fmt-ico sm">${fmtIcon(k)}</span>${esc(SHORT[k])}</button>`).join("");
+      setHomeFormat(homeFormat, true);
     }
     paintResume();
-    $("#promptGo").querySelector("span").textContent = TGC.AI.connected() ? "Create" : "Create";
   }
-  async function drawStarters() {
-    const wk = document.createElement("canvas");
-    for (const s of STARTERS) {
-      const c = document.querySelector(`[data-art="${s.id}"]`); if (!c) continue;
-      if (s.deck) {
-        const d = TGC.DECK.newDeck(); d.title = "Quarterly Update";
-        c.width = 540; c.height = 540; const x = c.getContext("2d");
-        const g = x.createLinearGradient(0, 0, 0, 540); g.addColorStop(0, "#E4E9ED"); g.addColorStop(1, "#D3DAE0"); x.fillStyle = g; x.fillRect(0, 0, 540, 540);
-        const shot = (dx, dy, w) => { x.save(); x.shadowColor = "rgba(16,24,32,.22)"; x.shadowBlur = 28; x.shadowOffsetY = 10; x.drawImage(wk, dx, dy, w, w * 9 / 16); x.restore(); };
-        await TGC.DECK.renderSlide(wk, d.slides[3], d, 3); shot(110, 120, 390);
-        await TGC.DECK.renderSlide(wk, d.slides[0], d, 0); shot(40, 230, 420);
+  function setHomeFormat(k, force) {
+    if (k === homeFormat && !force) return;
+    homeFormat = k;
+    $("#fmtIco").innerHTML = fmtIcon(k);
+    $("#fmtLabel").textContent = k ? SHORT[k] : "Any format";
+    $("#fmtBtn").classList.toggle("set", !!k);
+    $$("#fmtMenu [data-fmt]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.fmt === k)));
+    $$("#sizeTabs [data-fmt]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.fmt === k)));
+    $("#prompt").placeholder = PLACEHOLDERS[k] || PLACEHOLDERS[""];
+    const f = F[k];
+    $("#startTitle").textContent = !k ? "Or start from a layout" : k === "presentation" ? "Start a PowerPoint" : `${SHORT[k]} layouts`;
+    $("#startSub").textContent = !k ? "Every piece shares one frame, type and color system. Pick a size to see every layout at that size."
+      : k === "presentation" ? "Ready-made outlines in the brand slide system. Every slide stays editable in PowerPoint."
+      : `${dims(f)} · ${f.desc}. Every layout, sized and ready to fill in.`;
+    buildStarters();
+  }
+  function cardsFor(k) {
+    if (k === "presentation") return DECK_KITS.map(d => ({ id: "kit:" + d.id, label: d.label, sub: d.sub, format: "presentation", kit: d }));
+    if (!k) return STARTERS.map(s => ({ id: s.id, label: s.label, sub: s.sub, format: MIXED[s.id], starter: s }));
+    return STARTERS.filter(s => !s.deck).map(s => ({ id: s.id, label: s.label, sub: s.sub, format: k, starter: s }));
+  }
+  const COLS = { "": 4, "social-square": 4, "social-portrait": 4, "story": 5, "landscape": 3, "flyer": 4, "screen": 3, "email-header": 2, "presentation": 3 };
+  let starterSeq = 0;
+  function buildStarters() {
+    const k = homeFormat, cards = cardsFor(k), grid = $("#starters");
+    grid.dataset.cols = COLS[k];
+    grid.classList.toggle("mixed", !k);
+    grid.innerHTML = cards.map(c => {
+      const f = F[c.format], ratio = `${f.w} / ${f.h}`;
+      return `<button class="starter" type="button" data-start="${c.id}" data-format="${c.format}">
+        <span class="art" ${k ? `style="aspect-ratio:${ratio}"` : ""}><canvas data-art="${c.id}"></canvas>${!k ? `<span class="tag">${esc(SHORT[c.format])}</span>` : c.kit ? `<span class="tag">${c.kit.deck().slides.length} slides</span>` : ""}</span>
+        <span><b>${esc(c.label)}</b><small>${esc(c.sub)}</small></span></button>`;
+    }).join("");
+    drawStarters(cards, ++starterSeq);
+  }
+  async function drawStarters(cards, seq) {
+    for (const c of cards) {
+      if (seq !== starterSeq) return;
+      const cv = document.querySelector(`[data-art="${c.id}"]`); if (!cv) continue;
+      const f = F[c.format];
+      if (c.format === "presentation") {
+        const d = c.kit ? Object.assign(c.kit.deck(), { theme: c.kit.theme }) : TGC.DECK.newDeck();
+        if (!c.kit) d.title = "Quarterly Update";
+        await TGC.DECK.renderSlide(cv, d.slides[0], d, 0);
         continue;
       }
-      const ct = CT[s.ct], tpl = s.template || ct.template;
-      await TGC.TPL.draw(c, { format: "social-square", template: tpl, theme: s.theme || ct.theme, contentType: s.ct,
-        fields: DEMO[DEMO_FOR_STARTER[s.id]] || DEMO[tpl], housing: ct.housing, showWebsite: true }, { scale: 0.5 });
+      const s = c.starter, ct = CT[s.ct], tpl = s.template || ct.template;
+      const target = homeFormat ? 520 : 460;
+      await TGC.TPL.draw(cv, { format: c.format, template: tpl, theme: s.theme || ct.theme, contentType: s.ct,
+        fields: DEMO[DEMO_FOR_STARTER[s.id]] || DEMO[tpl], housing: ct.housing, showWebsite: true }, { scale: Math.min(1, target / Math.min(f.w, f.h) * (f.w / f.h > 2 ? 1.6 : 1)) });
     }
   }
   function paintResume() {
@@ -204,18 +287,31 @@
     })();
   }
   $("#resume").addEventListener("click", e => { if (e.target.closest("[data-resume]")) { S.tab = "content"; go("edit"); } });
-  $("#suggest").addEventListener("click", e => { const b = e.target.closest("[data-ex]"); if (!b) return; $("#prompt").value = b.dataset.ex; autoGrow($("#prompt")); $("#prompt").focus(); });
-  $("#starters").addEventListener("click", e => { const b = e.target.closest("[data-start]"); if (b) startFrom(STARTERS.find(s => s.id === b.dataset.start)); });
-  function startFrom(s) {
+  $("#suggest").addEventListener("click", e => { const b = e.target.closest("[data-ex]"); if (!b) return; setHomeFormat(b.dataset.exf); $("#prompt").value = b.dataset.ex; autoGrow($("#prompt")); $("#prompt").focus(); });
+  $("#fmtBtn").addEventListener("click", e => { e.stopPropagation(); const m = $("#fmtMenu"); m.hidden = !m.hidden; $("#fmtBtn").setAttribute("aria-expanded", String(!m.hidden)); });
+  $("#fmtMenu").addEventListener("click", e => { const b = e.target.closest("[data-fmt]"); if (!b) return; setHomeFormat(b.dataset.fmt); $("#fmtMenu").hidden = true; $("#fmtBtn").setAttribute("aria-expanded", "false"); $("#prompt").focus(); });
+  document.addEventListener("click", e => { if (!e.target.closest(".fmt-pick")) { $("#fmtMenu").hidden = true; $("#fmtBtn").setAttribute("aria-expanded", "false"); } });
+  $("#sizeTabs").addEventListener("click", e => { const b = e.target.closest("[data-fmt]"); if (b) setHomeFormat(b.dataset.fmt); });
+  $("#starters").addEventListener("click", e => {
+    const b = e.target.closest("[data-start]"); if (!b) return;
+    const id = b.dataset.start, fmt = b.dataset.format;
+    if (id.startsWith("kit:")) return startDeck(DECK_KITS.find(d => "kit:" + d.id === id));
+    const s = STARTERS.find(x => x.id === id);
+    if (s.deck) return startDeck(DECK_KITS[0]);
+    startFrom(s, fmt);
+  });
+  function startDeck(kit) {
     resetChat();
-    if (s.deck) { S.format = "presentation"; S.deck = TGC.DECK.newDeck(); S.slide = 0; }
-    else {
-      const ct = CT[s.ct];
-      if (isDeck()) S.format = "social-square";
-      S.contentType = s.ct; S.template = s.template || ct.template; S.theme = s.theme || ct.theme;
-      S.fields = Object.assign({}, s.template === "quote" ? QUOTE_SAMPLE : SAMPLES[s.ct]); S.touched = {};
-      S.photo = null; S.photoName = ""; S.crop = { zoom: 100, x: 50, y: 50 }; S.housingManual = false; S.caption = "";
-    }
+    S.format = "presentation"; S.deck = Object.assign(kit.deck(), { theme: kit.theme }); S.slide = 0;
+    S.started = true; S.tab = "content"; save(); go("edit");
+  }
+  function startFrom(s, fmt) {
+    resetChat();
+    const ct = CT[s.ct];
+    S.format = fmt && fmt !== "presentation" ? fmt : "social-square";
+    S.contentType = s.ct; S.template = s.template || ct.template; S.theme = s.theme || ct.theme;
+    S.fields = Object.assign({}, s.template === "quote" ? QUOTE_SAMPLE : SAMPLES[s.ct]); S.touched = {};
+    S.photo = null; S.photoName = ""; S.crop = { zoom: 100, x: 50, y: 50 }; S.housingManual = false; S.caption = "";
     S.started = true; S.tab = "content"; save(); go("edit");
   }
 
@@ -239,7 +335,7 @@
   $("#composer").addEventListener("submit", e => {
     e.preventDefault();
     const p = $("#prompt").value.trim(); if (!p) return $("#prompt").focus();
-    const fmt = $("#promptFormat").value;
+    const fmt = homeFormat;
     resetChat();
     if (pendingPhoto) { S.photo = pendingPhoto.data; S.photoName = pendingPhoto.name; S.crop = { zoom: 100, x: 50, y: 50 }; }
     else { S.photo = null; S.photoName = ""; }
@@ -668,7 +764,8 @@
     AIS.abort = new AbortController();
     busy(true, o.refine ? "Claude is updating your design…" : "Claude is designing…");
     try {
-      const r = await TGC.AI.call(AIS.messages, { signal: AIS.abort.signal });
+      const force = o.fresh && o.format ? (o.format === "presentation" ? "create_presentation" : "create_marketing_piece") : undefined;
+      const r = await TGC.AI.call(AIS.messages, { signal: AIS.abort.signal, forceTool: force });
       AIS.last = r;
       const res = TGC.AI.toStudio(r.tool, r.input, { hasPhoto: !!S.photo, format: o.format && o.format !== "presentation" ? o.format : undefined });
       const tip = res.kind === "piece" && res.needsPhoto && !S.photo ? `Add your photo in the Content tab.${res.photoDirection ? " Ideal shot: " + res.photoDirection : ""}` : "";

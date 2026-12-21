@@ -9,7 +9,7 @@ design system built on the 2026 TGC Brand Book.
 
 | Page | What people do there |
 |---|---|
-| **Create** (start page) | A single prompt: *"What are we making today?"* Describe the piece, optionally pick a format and attach a photo, and press **Create**. Claude writes the copy, picks the layout and color, and opens the editor. Below the prompt are eight live layout starters (Announcement, Now leasing, Team spotlight, Now hiring, Event, Big number, Quote or value, Presentation) and a *Continue editing* card for the last piece. |
+| **Create** (start page) | A single prompt: *"What are we making today?"* First pick a **Format** (square, portrait, story, LinkedIn, flyer, screen, email banner or PowerPoint), or leave it on *Any format* and let Claude choose. Then describe the piece, optionally attach a photo, and press **Create**. Claude writes the copy, picks the layout and color, and opens the editor. Below the prompt, the layout gallery follows the chosen format: *All sizes* shows a mix of real proportions, a social or print size shows every layout at that size, and **PowerPoint** shows ready-made deck outlines (Company update, Project overview, Team & culture, Partner pitch, Blank). The size tabs above the gallery and the Format picker stay in sync. |
 | **Editor** | The canvas on the left, three tabs on the right. **Claude:** a chat for changes ("shorter", "try the blue", "make a story version") with one-tap suggestions. **Content:** every text field, photo upload with crop, and the social caption. **Design:** format, layout, color, footer options. The toolbar shows the live **Brand Check** and a **Download** menu (PNG, PDF, PowerPoint, copy caption, send to Marketing). |
 | **Brand Kit** | Logo do's and don'ts, palette (click to copy HEX), type, the design system, voice, core values, photography, fair housing, offices. Prints to PDF. |
 | **Assets** | Downloadable logos, fair-housing marks and textures, plus a link to the SharePoint Branding folder. |
@@ -133,6 +133,8 @@ need them from SharePoint). Otherwise PowerPoint substitutes wider fonts and lon
 
 - **New post target or topic:** add an entry to `TGC.CONTENT_TYPES` in `brand.js`, and optionally
   add starter copy in `SAMPLES` in `app.js`.
+- **New deck outline:** add an entry to `DECK_KITS` in `app.js`. It appears under PowerPoint on the
+  start page.
 - **New size:** add it to `TGC.FORMATS`. Every layout adapts automatically.
 - **New color theme:** add it to `TGC.THEMES` (a two-stop gradient plus ink, label and accent
   colors). Keep the set small; consistency is the point.

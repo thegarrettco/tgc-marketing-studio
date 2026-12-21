@@ -40,9 +40,14 @@
           <textarea id="prompt" rows="3" placeholder="e.g. An Instagram post announcing that Agave Ranch is now leasing. Resort-style pool, one and two bedrooms, tours this weekend."></textarea>
           <div class="composer-bar">
             <div class="composer-opts">
-              <label class="opt"><span class="sr">Format</span>
-                <select id="promptFormat"></select>
-              </label>
+              <div class="fmt-pick">
+                <button class="fmt-btn" id="fmtBtn" type="button" aria-haspopup="true" aria-expanded="false">
+                  <span class="fmt-ico" id="fmtIco"></span>
+                  <span class="fmt-txt"><small>Format</small><b id="fmtLabel">Any format</b></span>
+                  <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="fmt-menu" id="fmtMenu" role="menu" hidden></div>
+              </div>
               <label class="opt photo-opt" id="promptPhotoBtn" title="Attach a photo for Claude to design around">
                 <input type="file" id="promptPhoto" accept="image/*" hidden />
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
@@ -63,8 +68,11 @@
     <section class="wrap">
       <div class="resume" id="resume" hidden></div>
       <div class="section-head">
-        <h2><i></i>Or start from a layout</h2>
-        <p>Every piece uses the same frame, type and color system, so your posts look like they belong together.</p>
+        <div>
+          <h2><i></i><span id="startTitle">Or start from a layout</span></h2>
+          <p class="sh-sub" id="startSub"></p>
+        </div>
+        <div class="size-tabs" id="sizeTabs" role="tablist" aria-label="Show layouts for"></div>
       </div>
       <div class="starters" id="starters"></div>
     </section>
