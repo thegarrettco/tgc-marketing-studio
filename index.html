@@ -22,6 +22,7 @@
     </a>
     <nav class="nav" aria-label="Main">
       <a href="#home" data-nav="home">Create</a>
+      <a href="#work" data-nav="work">My work<span class="nav-count" id="workCount" hidden></span></a>
       <a href="#brand" data-nav="brand">Brand Kit</a>
       <a href="#assets" data-nav="assets">Assets</a>
     </nav>
@@ -68,7 +69,10 @@
     </section>
 
     <section class="wrap">
-      <div class="resume" id="resume" hidden></div>
+      <div class="recent" id="recent" hidden>
+        <div class="recent-head"><h3>Pick up where you left off</h3><a href="#work">All my work <span aria-hidden="true">→</span></a></div>
+        <div class="recent-row" id="recentRow"></div>
+      </div>
       <div class="section-head">
         <div>
           <h2><i></i><span id="startTitle">Or start from a layout</span></h2>
@@ -88,7 +92,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           New
         </a>
-        <div class="tb-title"><b id="docTitle">Untitled</b><small id="docMeta"></small></div>
+        <div class="tb-title"><b id="docTitle">Untitled</b><small><span id="docMeta"></span><span class="save-state" id="saveState"></span></small></div>
       </div>
       <div class="tb-right">
         <div class="pop-wrap">
@@ -176,6 +180,28 @@
           </div>
         </div>
       </aside>
+    </div>
+  </main>
+
+  <!-- =========================================================== MY WORK -->
+  <main class="route" id="route-work" hidden>
+    <section class="page-head wrap">
+      <p class="kicker dark"><i></i>My work</p>
+      <h1>Everything you've made</h1>
+      <p class="lede">Pieces save automatically as you work, photos included. Open one to edit it, make a copy for a new version, or download it again.</p>
+      <div class="page-actions">
+        <button class="btn ghost" id="backupBtn" type="button">Back up</button>
+        <label class="btn ghost" for="restoreInput">Restore</label>
+        <input type="file" id="restoreInput" accept=".json,application/json" hidden />
+      </div>
+    </section>
+    <div class="wrap">
+      <div class="work-bar">
+        <div class="size-tabs" id="workTabs" role="tablist" aria-label="Filter by format"></div>
+        <input type="search" id="workSearch" placeholder="Search your work" aria-label="Search your work" />
+      </div>
+      <div class="work-grid" id="workGrid"></div>
+      <p class="work-note" id="workNote">Saved in this browser on this computer. To move your work to another computer, use <b>Back up</b> here and <b>Restore</b> there. Clearing your browser data deletes it.</p>
     </div>
   </main>
 

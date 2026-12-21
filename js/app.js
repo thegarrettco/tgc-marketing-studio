@@ -63,7 +63,7 @@
     photo: null, photoName: "", crop: { zoom: 100, x: 50, y: 50 },
     housingManual: false, showWebsite: true,
     caption: "", hashtags: "#TheGarrettCompanies",
-    deck: TGC.DECK.newDeck(), slide: 0
+    deck: TGC.DECK.newDeck(), slide: 0, projectId: null
   };
   const isDeck = () => S.format === "presentation";
   const housingOn = () => !!(CT[S.contentType] && CT[S.contentType].housing) || S.housingManual;
@@ -75,7 +75,7 @@
   }
   function save() {
     try {
-      const keep = {}; ["format", "contentType", "template", "theme", "fields", "touched", "housingManual", "showWebsite", "caption", "hashtags", "slide", "crop", "started"].forEach(k => keep[k] = S[k]);
+      const keep = {}; ["format", "contentType", "template", "theme", "fields", "touched", "housingManual", "showWebsite", "caption", "hashtags", "slide", "crop", "started", "projectId"].forEach(k => keep[k] = S[k]);
       keep.deck = Object.assign({}, S.deck, { slides: S.deck.slides.map(s => Object.assign({}, s, { photo: null })) });
       localStorage.setItem(STORE, JSON.stringify(keep));
     } catch (e) { /* storage unavailable */ }
@@ -134,7 +134,7 @@
   const dims = f => f.kind === "deck" ? "16:9 · editable" : f.inches ? `${f.inches[0]} × ${f.inches[1]} in` : `${f.w} × ${f.h}`;
 
   /* ============================================================== ROUTES */
-  const ROUTES = { home: 1, edit: 1, brand: 1, assets: 1 };
+  const ROUTES = { home: 1, edit: 1, work: 1, brand: 1, assets: 1 };
   const LEGACY = { create: "home", claude: "home", library: "assets" };
   function go(r) { if (location.hash.slice(1) !== r) location.hash = r; else route(); }
   function route() {
@@ -146,6 +146,7 @@
     if (changed) window.scrollTo(0, 0);
     if (r === "home") buildHome();
     if (r === "edit") { refreshEditor(true); }
+    if (r === "work") buildWork();
     if (r === "brand" && !$("#kit").childElementCount) buildKit();
     if (r === "assets" && !$("#assets").childElementCount) buildAssets();
   }
@@ -218,7 +219,7 @@
         Object.keys(F).map(k => `<button type="button" role="tab" data-fmt="${k}"><span class="fmt-ico sm">${fmtIcon(k)}</span>${esc(SHORT[k])}</button>`).join("");
       setHomeFormat(homeFormat, true);
     }
-    paintResume();
+    paintRecent();
   }
   function setHomeFormat(k, force) {
     if (k === homeFormat && !force) return;
@@ -272,21 +273,6 @@
         fields: DEMO[DEMO_FOR_STARTER[s.id]] || DEMO[tpl], housing: ct.housing, showWebsite: true }, { scale: Math.min(1, target / Math.min(f.w, f.h) * (f.w / f.h > 2 ? 1.6 : 1)) });
     }
   }
-  function paintResume() {
-    const el = $("#resume");
-    if (!S.started) { el.hidden = true; return; }
-    const title = isDeck() ? S.deck.title : pieceTitle();
-    el.hidden = false;
-    el.innerHTML = `<canvas width="128" height="128"></canvas><div><b>${esc(title)}</b><small>${esc(SHORT[S.format])} · last edited on this computer</small></div><button class="btn dark small" type="button" data-resume>Continue editing</button>`;
-    const c = el.querySelector("canvas");
-    (async () => {
-      const wk = document.createElement("canvas");
-      if (isDeck()) await TGC.DECK.renderSlide(wk, S.deck.slides[0], S.deck, 0); else await TGC.TPL.draw(wk, spec(), { scale: 0.3 });
-      const x = c.getContext("2d"), k = Math.max(128 / wk.width, 128 / wk.height);
-      x.drawImage(wk, (128 - wk.width * k) / 2, (128 - wk.height * k) / 2, wk.width * k, wk.height * k);
-    })();
-  }
-  $("#resume").addEventListener("click", e => { if (e.target.closest("[data-resume]")) { S.tab = "content"; go("edit"); } });
   $("#suggest").addEventListener("click", e => { const b = e.target.closest("[data-ex]"); if (!b) return; setHomeFormat(b.dataset.exf); $("#prompt").value = b.dataset.ex; autoGrow($("#prompt")); $("#prompt").focus(); });
   $("#fmtBtn").addEventListener("click", e => { e.stopPropagation(); const m = $("#fmtMenu"); m.hidden = !m.hidden; $("#fmtBtn").setAttribute("aria-expanded", String(!m.hidden)); });
   $("#fmtMenu").addEventListener("click", e => { const b = e.target.closest("[data-fmt]"); if (!b) return; setHomeFormat(b.dataset.fmt); $("#fmtMenu").hidden = true; $("#fmtBtn").setAttribute("aria-expanded", "false"); $("#prompt").focus(); });
@@ -301,12 +287,12 @@
     startFrom(s, fmt);
   });
   function startDeck(kit) {
-    resetChat();
+    resetChat(); newProject();
     S.format = "presentation"; S.deck = Object.assign(kit.deck(), { theme: kit.theme }); S.slide = 0;
     S.started = true; S.tab = "content"; save(); go("edit");
   }
   function startFrom(s, fmt) {
-    resetChat();
+    resetChat(); newProject();
     const ct = CT[s.ct];
     S.format = fmt && fmt !== "presentation" ? fmt : "social-square";
     S.contentType = s.ct; S.template = s.template || ct.template; S.theme = s.theme || ct.theme;
@@ -562,14 +548,17 @@
     $("#stageMeta").textContent = `${f.name} · ${f.w} × ${f.h} px${f.inches ? " · prints at 300 dpi" : ""}`;
     paintChecks(TGC.GUARD.checkPiece(Object.assign(sp, { _photo: sp._photo }), rep));
     if (S.tab === "design") renderLayoutThumbs();
+    queueProjectSave();
   }
   const scheduleRender = debounce(renderNow, 120);
   const scheduleChecks = debounce(() => { if (!isDeck()) paintChecks(TGC.GUARD.checkPiece(spec(), lastReport)); }, 200);
-  function pieceTitle() {
-    const used = TP[S.template].fields, f = S.fields;
+  function titleOf(d) {
+    if (d.deck) return d.deck.title || "Untitled deck";
+    const used = TP[tplId(d.template)].fields, f = d.fields || {};
     for (const k of ["headline", "name", "statLabel", "quote"]) if (used.includes(k) && f[k]) return k === "quote" ? f[k].slice(0, 48) : f[k];
     return "Untitled";
   }
+  const pieceTitle = () => titleOf({ template: S.template, fields: S.fields });
   function paintTitle() {
     const t = isDeck() ? S.deck.title : pieceTitle();
     $("#docTitle").textContent = t || "Untitled";
@@ -582,8 +571,8 @@
     for (let i = 0; i < d.slides.length; i++) {
       const rep = await TGC.DECK.renderSlide(work, d.slides[i], d, i);
       reports.push(rep);
-      const t = document.createElement("canvas"); t.width = 256; t.height = 144;
-      t.getContext("2d").drawImage(work, 0, 0, 256, 144); thumbs.push(t);
+      const t = document.createElement("canvas"); t.width = 384; t.height = 216;
+      t.getContext("2d").drawImage(work, 0, 0, 384, 216); thumbs.push(t);
       if (i === S.slide) { preview.width = 1440; preview.height = 810; preview.getContext("2d").drawImage(work, 0, 0, 1440, 810); }
     }
     if (seq !== renderSeq) return;
@@ -596,6 +585,7 @@
     paintTitle();
     $("#stageMeta").textContent = `Slide ${S.slide + 1} of ${d.slides.length} · PowerPoint 16:9 · text stays editable`;
     paintChecks(TGC.GUARD.checkDeck(d, reports));
+    queueProjectSave();
   }
   $("#filmstrip").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
@@ -650,12 +640,14 @@
     const btn = $("#dlBtn"), old = btn.innerHTML; btn.disabled = true; btn.textContent = "Preparing…";
     try {
       if (isDeck()) await exportDeck(b.dataset.export, S.deck); else await exportPiece(b.dataset.export, spec());
+      saveProject({ downloaded: Date.now() });
       toast("Downloaded. Give it one last look before you share it.");
     } catch (err) { console.error(err); toast("Export failed: " + err.message); }
     btn.disabled = false; btn.innerHTML = old;
   });
   function fileBase(sp) {
-    const name = slug(pieceTitle() !== "Untitled" ? pieceTitle() : CT[sp.contentType].name) || "piece";
+    const t = titleOf(sp);
+    const name = slug(t !== "Untitled" ? t : (CT[sp.contentType] || CT.general).name) || "piece";
     return `TGC-${name}-${sp.format}-${today()}`;
   }
   async function exportPiece(kind, sp) {
@@ -807,7 +799,7 @@
       const res = TGC.AI.toStudio(r.tool, r.input, { hasPhoto, format: o.format && o.format !== "presentation" ? o.format : undefined });
       if (fresh) {
         const keepMsgs = AIS.messages;
-        resetChat(); AIS.messages = keepMsgs;
+        resetChat(); AIS.messages = keepMsgs; newProject();
         if (o.photo) { S.photo = o.photo.data; S.photoName = o.photo.name; } else { S.photo = null; S.photoName = ""; }
         S.crop = { zoom: 100, x: 50, y: 50 }; S.housingManual = false; S.caption = ""; S.slide = 0;
         if (res.kind === "deck") S.deck = { title: "", theme: "slate", slides: [] };
@@ -843,7 +835,7 @@
       const res = TGC.AI.toStudio(tool, input, { hasPhoto: !!S.photo });
       AIS.last = null; closeModal();
       if (S.route !== "edit") {
-        resetChat();
+        resetChat(); newProject();
         if (pastePhoto) { S.photo = pastePhoto.data; S.photoName = pastePhoto.name; } else { S.photo = null; S.photoName = ""; }
         S.crop = { zoom: 100, x: 50, y: 50 }; S.caption = ""; S.slide = 0; clearComposer();
         S.tab = "claude"; go("edit");
@@ -856,6 +848,189 @@
   $("#claudePill").addEventListener("click", () => {
     if (TGC.AI.connected()) toast("Claude is connected. Describe what you need on the Create page or in the editor.");
     else toast("Claude runs through Claude.ai (copy and paste) until the Worker is set up. See the README.");
+  });
+
+  /* ============================================================ MY WORK
+     Every piece is saved automatically in this browser (IndexedDB), photos
+     included, so people can reopen, copy or re-download it later.        */
+  const DB = (() => {
+    let dbp = null;
+    const ok = typeof indexedDB !== "undefined";
+    function open() {
+      if (!dbp) dbp = new Promise((res, rej) => {
+        const r = indexedDB.open("tgc-marketing-studio", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("projects", { keyPath: "id" });
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      });
+      return dbp;
+    }
+    function run(mode, fn) {
+      return open().then(db => new Promise((res, rej) => {
+        const t = db.transaction("projects", mode), req = fn(t.objectStore("projects"));
+        t.oncomplete = () => res(req && "result" in req ? req.result : undefined);
+        t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+      }));
+    }
+    return { ok, put: p => run("readwrite", st => st.put(p)), get: id => run("readonly", st => st.get(id)),
+             del: id => run("readwrite", st => st.delete(id)), all: () => run("readonly", st => st.getAll()) };
+  })();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  let lastSig = "", projSaveT;
+  function newProject() { S.projectId = uid(); lastSig = ""; }
+  function snapshot() {
+    const deck = isDeck();
+    return { format: S.format, contentType: S.contentType, template: S.template, theme: S.theme,
+      fields: Object.assign({}, S.fields), touched: Object.assign({}, S.touched),
+      photo: deck ? null : S.photo, photoName: deck ? "" : S.photoName, crop: Object.assign({}, S.crop),
+      housingManual: S.housingManual, showWebsite: S.showWebsite, caption: S.caption, hashtags: S.hashtags,
+      deck: deck ? JSON.parse(JSON.stringify(S.deck, (k, v) => k === "_photoKey" ? undefined : v)) : null, slide: deck ? S.slide : 0 };
+  }
+  function loadSnapshot(d) {
+    ["format", "contentType", "template", "theme", "photo", "photoName", "housingManual", "showWebsite", "caption", "hashtags", "slide"]
+      .forEach(k => { if (d[k] !== undefined) S[k] = d[k]; });
+    S.fields = Object.assign({}, d.fields || {}); S.touched = Object.assign({}, d.touched || {});
+    S.crop = Object.assign({ zoom: 100, x: 50, y: 50 }, d.crop || {});
+    S.deck = d.deck ? JSON.parse(JSON.stringify(d.deck)) : TGC.DECK.newDeck();
+    if (!F[S.format]) S.format = "social-square";
+    if (!CT[S.contentType]) S.contentType = "general";
+    S.template = tplId(S.template); S.theme = themeId(S.theme);
+    if (!TGC.DECK.DECK_THEMES[S.deck.theme]) S.deck.theme = TGC.DECK.DECK_ALIASES[S.deck.theme] || "slate";
+    S.slide = Math.min(S.slide || 0, S.deck.slides.length - 1);
+  }
+  const sigOf = d => JSON.stringify(d, (k, v) => k === "photo" && typeof v === "string" ? v.length + ":" + v.slice(-48) : v);
+  function specFrom(d) {
+    return { format: d.format, template: tplId(d.template), theme: themeId(d.theme), contentType: d.contentType, fields: d.fields || {},
+      photo: d.photo, crop: d.crop, housing: !!(CT[d.contentType] && CT[d.contentType].housing) || !!d.housingManual,
+      showWebsite: d.showWebsite !== false, caption: d.caption, hashtags: d.hashtags };
+  }
+  async function thumbFor(d) {
+    const c = document.createElement("canvas");
+    if (d.deck) await TGC.DECK.renderSlide(c, d.deck.slides[0], d.deck, 0);
+    else { const f = F[d.format] || F["social-square"]; await TGC.TPL.draw(c, specFrom(d), { scale: Math.min(1, 520 / Math.max(f.w, f.h)) }); }
+    const k = Math.min(1, 520 / Math.max(c.width, c.height)), o = document.createElement("canvas");
+    o.width = Math.round(c.width * k); o.height = Math.round(c.height * k);
+    o.getContext("2d").drawImage(c, 0, 0, o.width, o.height);
+    return o.toDataURL("image/jpeg", 0.85);
+  }
+  function queueProjectSave() { if (!S.projectId || !DB.ok) return; clearTimeout(projSaveT); projSaveT = setTimeout(() => saveProject(), 700); }
+  async function saveProject(extra) {
+    if (!S.projectId || !DB.ok) return;
+    try {
+      const data = snapshot(), sig = sigOf(data), changed = sig !== lastSig;
+      if (!changed && !extra) return;
+      const prev = await DB.get(S.projectId), now = Date.now();
+      const rec = Object.assign({}, prev || {}, extra || {}, {
+        id: S.projectId, created: prev ? prev.created : now, updated: changed || !prev ? now : prev.updated,
+        kind: data.deck ? "deck" : "piece", format: data.format, title: titleOf(data), data,
+        thumb: changed || !prev || !prev.thumb ? await thumbFor(data) : prev.thumb });
+      await DB.put(rec); lastSig = sig;
+      $("#saveState").textContent = " · Saved to My work";
+      refreshWorkCount();
+    } catch (e) { console.warn("Couldn't save to My work", e); $("#saveState").textContent = " · Not saved"; }
+  }
+  async function allProjects() { if (!DB.ok) return []; try { return (await DB.all()).sort((a, b) => b.updated - a.updated); } catch (e) { return []; } }
+  async function refreshWorkCount() {
+    const n = (await allProjects()).length, el = $("#workCount");
+    el.hidden = !n; el.textContent = n > 99 ? "99+" : n;
+  }
+  function ago(ts) {
+    const s = (Date.now() - ts) / 1000;
+    if (s < 60) return "just now";
+    if (s < 3600) return `${Math.round(s / 60)} min ago`;
+    if (s < 86400) return `${Math.round(s / 3600)} hr ago`;
+    if (s < 86400 * 7) { const d = Math.round(s / 86400); return d === 1 ? "yesterday" : `${d} days ago`; }
+    return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric", year: new Date(ts).getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
+  }
+  async function openProject(id) {
+    const p = await DB.get(id); if (!p) return toast("That piece couldn't be found.");
+    resetChat(); loadSnapshot(p.data); S.projectId = p.id; lastSig = sigOf(snapshot());
+    S.started = true; S.tab = "content"; save(); go("edit");
+  }
+  async function duplicateProject(id) {
+    const p = await DB.get(id); if (!p) return;
+    const now = Date.now(), copyData = JSON.parse(JSON.stringify(p.data));
+    await DB.put(Object.assign({}, p, { id: uid(), created: now, updated: now, downloaded: null, title: p.title + " (copy)", data: copyData }));
+    toast("Copy made. It's at the top of your list."); buildWork(); refreshWorkCount();
+  }
+  async function deleteProject(id) {
+    const p = await DB.get(id); if (!p) return;
+    if (!confirm(`Delete "${p.title}"? This can't be undone.`)) return;
+    await DB.del(id);
+    if (S.projectId === id) { S.projectId = null; S.started = false; save(); }
+    toast("Deleted."); buildWork(); refreshWorkCount();
+  }
+  async function downloadProject(id, btn) {
+    const p = await DB.get(id); if (!p) return;
+    const f = F[p.format] || F["social-square"], kind = f.exports[0];
+    const old = btn.textContent; btn.disabled = true; btn.textContent = "Preparing…";
+    try {
+      if (p.data.deck) await exportDeck(kind, p.data.deck); else await exportPiece(kind, specFrom(p.data));
+      await DB.put(Object.assign({}, p, { downloaded: Date.now() }));
+      toast(`Downloaded as ${EXP[kind][0]}. Open it for other file types.`);
+    } catch (e) { toast(/Brand Check/.test(e.message) ? "This one has Brand Check items to fix. Open it to finish it." : "Download failed: " + e.message); }
+    btn.disabled = false; btn.textContent = old;
+  }
+  const WORK_TABS = [["", "All"], ["social", "Social posts"], ["story", "Stories"], ["flyer", "Flyers"], ["screen", "Screens & banners"], ["presentation", "Presentations"]];
+  const workGroup = fmt => ({ "social-square": "social", "social-portrait": "social", landscape: "social", story: "story", flyer: "flyer", screen: "screen", "email-header": "screen", presentation: "presentation" }[fmt] || "social");
+  let workFilter = "", workQuery = "";
+  function workCard(p, compact) {
+    const f = F[p.format] || F["social-square"];
+    const meta = `${SHORT[p.format] || "Piece"} · edited ${ago(p.updated)}${p.downloaded && !compact ? " · downloaded" : ""}`;
+    return `<div class="wcard" data-id="${esc(p.id)}">
+      <button class="art" type="button" data-open aria-label="Open ${esc(p.title)}">${p.thumb ? `<img src="${p.thumb}" alt="" style="aspect-ratio:${f.w}/${f.h}">` : ""}</button>
+      <div class="wmeta"><b title="${esc(p.title)}">${esc(p.title)}</b><small>${esc(meta)}</small></div>
+      ${compact ? "" : `<div class="wact"><button class="btn small dark" type="button" data-open>Open</button><button class="btn small" type="button" data-dl>Download</button>
+        <button class="btn small ghost" type="button" data-dup>Copy</button><button class="btn small ghost danger icon" type="button" data-del aria-label="Delete" title="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`}
+    </div>`;
+  }
+  async function buildWork() {
+    const tabs = $("#workTabs");
+    if (!tabs.childElementCount) tabs.innerHTML = WORK_TABS.map(([k, l]) => `<button type="button" role="tab" data-wf="${k}">${l}</button>`).join("");
+    $$("#workTabs [data-wf]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.wf === workFilter)));
+    const grid = $("#workGrid");
+    if (!DB.ok) { grid.innerHTML = `<div class="work-empty"><b>Saving isn't available in this browser.</b>Private or incognito windows don't keep work between visits.</div>`; return; }
+    const all = await allProjects(), q = workQuery.trim().toLowerCase();
+    const list = all.filter(p => (!workFilter || workGroup(p.format) === workFilter) && (!q || (p.title || "").toLowerCase().includes(q) || JSON.stringify(p.data.fields || {}).toLowerCase().includes(q) || (p.data.deck && JSON.stringify(p.data.deck).toLowerCase().includes(q))));
+    grid.innerHTML = list.length ? list.map(p => workCard(p)).join("")
+      : all.length ? `<div class="work-empty"><b>Nothing matches.</b>Try another search or format.</div>`
+      : `<div class="work-empty"><b>Nothing here yet.</b>Everything you make is saved here automatically.<a class="btn gold" href="#home">Make something</a></div>`;
+  }
+  async function paintRecent() {
+    const all = (await allProjects()).slice(0, 4), el = $("#recent");
+    el.hidden = !all.length;
+    $("#recentRow").innerHTML = all.map(p => workCard(p, true)).join("");
+  }
+  function onWorkClick(e) {
+    const card = e.target.closest(".wcard"); if (!card) return;
+    const id = card.dataset.id, b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.open != null) openProject(id);
+    else if (b.dataset.dl != null) downloadProject(id, b);
+    else if (b.dataset.dup != null) duplicateProject(id);
+    else if (b.dataset.del != null) deleteProject(id);
+  }
+  $("#workGrid").addEventListener("click", onWorkClick);
+  $("#recentRow").addEventListener("click", onWorkClick);
+  $("#workTabs").addEventListener("click", e => { const b = e.target.closest("[data-wf]"); if (b) { workFilter = b.dataset.wf; buildWork(); } });
+  $("#workSearch").addEventListener("input", debounce(e => { workQuery = e.target.value; buildWork(); }, 150));
+  $("#backupBtn").addEventListener("click", async () => {
+    const all = await allProjects();
+    if (!all.length) return toast("Nothing to back up yet.");
+    download(new Blob([JSON.stringify({ app: "tgc-marketing-studio", version: 1, exported: new Date().toISOString(), projects: all })], { type: "application/json" }), `TGC-Studio-backup-${today()}.json`);
+    toast(`Backed up ${all.length} piece${all.length === 1 ? "" : "s"}.`);
+  });
+  $("#restoreInput").addEventListener("change", async e => {
+    const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+    try {
+      const o = JSON.parse(await file.text());
+      const list = (o && Array.isArray(o.projects) ? o.projects : []).filter(p => p && p.id && p.data);
+      if (!list.length) throw new Error("no pieces");
+      let n = 0;
+      for (const p of list) { const cur = await DB.get(p.id); if (!cur || (p.updated || 0) > (cur.updated || 0)) { await DB.put(p); n++; } }
+      toast(n ? `Restored ${n} piece${n === 1 ? "" : "s"}.` : "Everything in that backup is already here.");
+      buildWork(); refreshWorkCount();
+    } catch (err) { toast("That file isn't a Studio backup."); }
   });
 
   /* =========================================================== BRAND KIT */
@@ -930,6 +1105,13 @@
     $("#claudePill").querySelector("span").textContent = TGC.AI.connected() ? "Claude connected" : "Claude via Claude.ai";
     const t0 = Date.now();
     await TGC.R.preload();
+    if (DB.ok) {
+      try {
+        if (S.projectId) { const p = await DB.get(S.projectId); if (p) { loadSnapshot(p.data); lastSig = sigOf(snapshot()); } }
+        else if (S.started) { newProject(); await saveProject(); }
+      } catch (e) { /* storage unavailable */ }
+      refreshWorkCount();
+    }
     route();
     const boot = $("#boot");
     setTimeout(() => { boot.classList.add("out"); setTimeout(() => boot.remove(), 400); }, Math.max(0, 600 - (Date.now() - t0)));
