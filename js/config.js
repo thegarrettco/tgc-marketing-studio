@@ -5,7 +5,7 @@
 window.TGC_CONFIG = {
   /* URL of the Cloudflare Worker that talks to Claude (see README.md, "Connect Claude").
      Example: "https://tgc-marketing-studio.<your-account>.workers.dev"
-     Leave empty and the Studio still works: "Ask Claude" switches to a
+     Leave empty and the Studio still works: Create switches to a
      copy-the-prompt / paste-the-reply flow that works with Claude.ai.      */
   workerUrl: "https://tgc-marketing-studio.bshives.workers.dev",
 
@@ -18,6 +18,6 @@ window.TGC_CONFIG = {
      that button.                                                          */
   marketingEmail: "",
 
-  /* Shown on the Asset Library page for the original/vector files. */
+  /* Shown on the Assets page for the original/vector files. */
   brandFolderUrl: "https://thegarrettco2.sharepoint.com/sites/Marketing/Marketing/01%20Corporate/Branding"
 };

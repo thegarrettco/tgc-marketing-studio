@@ -218,10 +218,12 @@ When the user asks for changes, call the tool again with the complete updated pi
   }
 
   /* --------------------------------------------------------------- calls */
-  /* Worker address, tidied: adds https:// if it was left off, drops trailing slashes and paths. */
+  /* Worker address, tidied: adds or upgrades to https://, drops trailing slashes and paths. */
   function workerBase() {
     let u = String(CFG.workerUrl || "").trim();
     if (u && !/^https?:\/\//i.test(u)) u = "https://" + u;
+    // A secure (https) page can't call a plain http address, so upgrade it (local testing excepted).
+    if (/^http:\/\//i.test(u) && !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(u)) u = u.replace(/^http:/i, "https:");
     return u.replace(/^(https?:\/\/[^/]+).*$/i, "$1");
   }
   function connected() { return !!(CFG.workerUrl && CFG.workerUrl.trim()); }
